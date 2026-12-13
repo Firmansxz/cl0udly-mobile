@@ -2049,3 +2049,46 @@ Reinstall	Instal ulang
 OpenCode is downloaded again and replaces the damaged one. Ubuntu, your chats, projects and sign-ins are not touched.	OpenCode diunduh lagi dan menggantikan yang rusak. Ubuntu, chat Anda, proyek, dan sesi masuk Anda tidak disentuh.
 Indonesian	Bahasa Indonesia
 Bahasa Indonesia	Bahasa Indonesia
+My instructions	Instruksi saya
+OpenCode's own helper: the main agent sends it to search the code and read files, then it reports back	Pembantu bawaan OpenCode: agen utama mengirimnya untuk mencari kode dan membaca file, lalu ia melapor
+OpenCode's own helper: the main agent hands it a part of the task	Pembantu bawaan OpenCode: agen utama memberinya sebagian tugas
+A helper from your team	Pembantu dari tim Anda
+A helper the main agent started for part of the task	Pembantu yang dijalankan agen utama untuk sebagian tugas
+The local server isn't answering. Tap for its log	Server lokal tidak menjawab. Ketuk untuk melihat log
+Server works, updates reconnecting…	Server berjalan, pembaruan sedang tersambung ulang…
+Hidden. Show hidden models at the bottom of the menu brings it back	Disembunyikan. Tampilkan model tersembunyi di bawah menu untuk mengembalikannya
+Your own model IDs, separated by commas	ID model Anda sendiri, pisahkan dengan koma
+e.g. llama3.1:8b, gpt-4.1-mini	mis. llama3.1:8b, gpt-4.1-mini
+Couldn't save the provider	Tidak dapat menyimpan penyedia
+Your key can't use this model	Kunci Anda tidak dapat memakai model ini
+The provider lists it, but your plan or key doesn't include it. Hide it from the menu and pick another.	Penyedia mencantumkannya, tetapi paket atau kunci Anda tidak mencakupnya. Sembunyikan dari menu dan pilih yang lain.
+Hide this model	Sembunyikan model ini
+Holding now	Sedang aktif
+Not holding now	Sedang tidak aktif
+battery optimization off	optimasi baterai mati
+battery optimization on	optimasi baterai hidup
+Keep undo history	Simpan riwayat urung
+OpenCode saves a copy of the project before each edit, so changes can be undone. Off saves a lot of space	OpenCode menyimpan salinan proyek sebelum setiap perubahan agar bisa diurungkan. Jika mati, menghemat banyak ruang
+Already updated today	Sudah diperbarui hari ini
+Update dev tools	Perbarui alat pengembang
+Installed: git, ripgrep, curl, python3. Updates once a day at most	Terpasang: git, ripgrep, curl, python3. Diperbarui paling sering sehari sekali
+Update compilers	Perbarui kompiler
+Installed: gcc, g++, make. Updates once a day at most	Terpasang: gcc, g++, make. Diperbarui paling sering sehari sekali
+Clearing…	Membersihkan…
+Adding…	Menambahkan…
+Couldn't add	Tidak dapat menambahkan
+Add models by their ID, as the provider names them. Separate several with commas.	Tambahkan model dengan ID-nya, sesuai nama dari penyedia. Pisahkan beberapa dengan koma.
+e.g. gpt-4.1-mini	mis. gpt-4.1-mini
+Use custom instructions	Gunakan instruksi khusus
+Sent to the model with every message, in every chat	Dikirim ke model bersama setiap pesan, di semua obrolan
+Instead of cl0udly's character	Sebagai pengganti karakter cl0udly
+Only your set goes to the model, without the cloud's own personality	Hanya set Anda yang dikirim ke model, tanpa kepribadian awan
+You decide what goes here and you are responsible for it. The model and its provider still decide what they answer.	Anda yang menentukan isi di sini dan bertanggung jawab atasnya. Model dan penyedianya tetap menentukan jawabannya.
+Sets	Set
+Empty	Kosong
++ New set	+ Set baru
+Set	Set
+Use no set	Tanpa set
+Delete this set?	Hapus set ini?
+Its text is gone for good.	Teksnya akan hilang selamanya.
+Added to the model menu	Ditambahkan ke menu model

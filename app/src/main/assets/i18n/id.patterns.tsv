@@ -176,3 +176,6 @@ Plus (\d+) more files in (.+)	Serta file lain di $2: $1
 Delete /(.+)\?	Hapus /$1?
 Create a skill: (.+)	Buat skill: $1
 at (\d{1,2}:\d{2}(?: [AP]M)?)	pukul $1
+Show hidden models \((\d+)\)	Tampilkan model tersembunyi ($1)
+Show in the model menu: tick the ones your key can use \((\d+) of (\d+)\)	Tampilkan di menu model: centang yang bisa dipakai kunci Anda ($1 dari $2)
+Clear undo history \((.+)\)	Hapus riwayat urung ($1)

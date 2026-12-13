@@ -2049,3 +2049,46 @@ Reinstall	Reinstalar
 OpenCode is downloaded again and replaces the damaged one. Ubuntu, your chats, projects and sign-ins are not touched.	O OpenCode é baixado de novo e substitui o danificado. O Ubuntu, seus chats, projetos e logins não são tocados.
 Indonesian	Indonésio
 Bahasa Indonesia	Bahasa Indonesia
+My instructions	Minhas instruções
+OpenCode's own helper: the main agent sends it to search the code and read files, then it reports back	Ajudante do próprio OpenCode: o agente principal o manda buscar no código e ler arquivos, depois ele relata
+OpenCode's own helper: the main agent hands it a part of the task	Ajudante do próprio OpenCode: o agente principal passa a ele uma parte da tarefa
+A helper from your team	Um ajudante da sua equipe
+A helper the main agent started for part of the task	Um ajudante que o agente principal iniciou para parte da tarefa
+The local server isn't answering. Tap for its log	O servidor local não responde. Toque para ver o log
+Server works, updates reconnecting…	O servidor funciona, as atualizações estão reconectando…
+Hidden. Show hidden models at the bottom of the menu brings it back	Oculto. Mostrar modelos ocultos, no fim do menu, traz de volta
+Your own model IDs, separated by commas	Seus próprios IDs de modelo, separados por vírgulas
+e.g. llama3.1:8b, gpt-4.1-mini	ex.: llama3.1:8b, gpt-4.1-mini
+Couldn't save the provider	Não foi possível salvar o provedor
+Your key can't use this model	Sua chave não pode usar este modelo
+The provider lists it, but your plan or key doesn't include it. Hide it from the menu and pick another.	O provedor o lista, mas seu plano ou chave não o inclui. Oculte-o do menu e escolha outro.
+Hide this model	Ocultar este modelo
+Holding now	Ativo agora
+Not holding now	Inativo agora
+battery optimization off	otimização de bateria desligada
+battery optimization on	otimização de bateria ligada
+Keep undo history	Manter histórico para desfazer
+OpenCode saves a copy of the project before each edit, so changes can be undone. Off saves a lot of space	O OpenCode salva uma cópia do projeto antes de cada edição, para poder desfazer. Desligado economiza muito espaço
+Already updated today	Já atualizado hoje
+Update dev tools	Atualizar ferramentas
+Installed: git, ripgrep, curl, python3. Updates once a day at most	Instaladas: git, ripgrep, curl, python3. Atualizam no máximo uma vez por dia
+Update compilers	Atualizar compiladores
+Installed: gcc, g++, make. Updates once a day at most	Instalados: gcc, g++, make. Atualizam no máximo uma vez por dia
+Clearing…	Limpando…
+Adding…	Adicionando…
+Couldn't add	Não foi possível adicionar
+Add models by their ID, as the provider names them. Separate several with commas.	Adicione modelos pelo ID, como o provedor os chama. Separe vários com vírgulas.
+e.g. gpt-4.1-mini	ex.: gpt-4.1-mini
+Use custom instructions	Usar instruções personalizadas
+Sent to the model with every message, in every chat	Enviadas ao modelo com cada mensagem, em todos os chats
+Instead of cl0udly's character	No lugar do jeito do cl0udly
+Only your set goes to the model, without the cloud's own personality	Só o seu conjunto vai para o modelo, sem a personalidade da nuvem
+You decide what goes here and you are responsible for it. The model and its provider still decide what they answer.	Você decide o que vai aqui e é responsável por isso. O modelo e o provedor ainda decidem o que respondem.
+Sets	Conjuntos
+Empty	Vazio
++ New set	+ Novo conjunto
+Set	Conjunto
+Use no set	Nenhum conjunto
+Delete this set?	Excluir este conjunto?
+Its text is gone for good.	O texto dele some para sempre.
+Added to the model menu	Adicionado ao menu de modelos

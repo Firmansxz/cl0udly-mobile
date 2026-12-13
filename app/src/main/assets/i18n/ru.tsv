@@ -2049,3 +2049,46 @@ Reinstall	Переустановить
 OpenCode is downloaded again and replaces the damaged one. Ubuntu, your chats, projects and sign-ins are not touched.	OpenCode скачается заново и заменит повреждённый. Ubuntu, твои чаты, проекты и входы не трогаются.
 Indonesian	Индонезийский
 Bahasa Indonesia	Bahasa Indonesia
+My instructions	Мои инструкции
+OpenCode's own helper: the main agent sends it to search the code and read files, then it reports back	Встроенный помощник OpenCode: главный агент отправляет его искать по коду и читать файлы, потом он докладывает
+OpenCode's own helper: the main agent hands it a part of the task	Встроенный помощник OpenCode: главный агент отдаёт ему часть задачи
+A helper from your team	Помощник из твоей команды
+A helper the main agent started for part of the task	Помощник, которого главный агент запустил для части задачи
+The local server isn't answering. Tap for its log	Локальный сервер не отвечает. Нажми, чтобы открыть лог
+Server works, updates reconnecting…	Сервер работает, обновления переподключаются…
+Hidden. Show hidden models at the bottom of the menu brings it back	Скрыто. Вернуть можно внизу меню: «Показать скрытые модели»
+Your own model IDs, separated by commas	Свои ID моделей через запятую
+e.g. llama3.1:8b, gpt-4.1-mini	например llama3.1:8b, gpt-4.1-mini
+Couldn't save the provider	Не удалось сохранить провайдера
+Your key can't use this model	Твой ключ не может использовать эту модель
+The provider lists it, but your plan or key doesn't include it. Hide it from the menu and pick another.	Провайдер её показывает, но в твой тариф или ключ она не входит. Скрой её из меню и выбери другую.
+Hide this model	Скрыть модель
+Holding now	Сейчас держится
+Not holding now	Сейчас не держится
+battery optimization off	оптимизация батареи выключена
+battery optimization on	оптимизация батареи включена
+Keep undo history	Хранить историю отмены
+OpenCode saves a copy of the project before each edit, so changes can be undone. Off saves a lot of space	OpenCode сохраняет копию проекта перед каждой правкой, чтобы её можно было отменить. Если выключить, места уйдёт гораздо меньше
+Already updated today	Сегодня уже обновлено
+Update dev tools	Обновить инструменты
+Installed: git, ripgrep, curl, python3. Updates once a day at most	Установлены: git, ripgrep, curl, python3. Обновляются не чаще раза в день
+Update compilers	Обновить компиляторы
+Installed: gcc, g++, make. Updates once a day at most	Установлены: gcc, g++, make. Обновляются не чаще раза в день
+Clearing…	Очищаю…
+Adding…	Добавляю…
+Couldn't add	Не удалось добавить
+Add models by their ID, as the provider names them. Separate several with commas.	Добавь модели по их ID, как их называет провайдер. Несколько через запятую.
+e.g. gpt-4.1-mini	например gpt-4.1-mini
+Use custom instructions	Использовать свои инструкции
+Sent to the model with every message, in every chat	Уходят модели с каждым сообщением, во всех чатах
+Instead of cl0udly's character	Вместо характера cl0udly
+Only your set goes to the model, without the cloud's own personality	Модели уходит только твой набор, без собственного характера облачка
+You decide what goes here and you are responsible for it. The model and its provider still decide what they answer.	Что здесь писать, решаешь ты, и ответственность за это на тебе. Что отвечать, всё равно решают модель и её провайдер.
+Sets	Наборы
+Empty	Пусто
++ New set	+ Новый набор
+Set	Набор
+Use no set	Без набора
+Delete this set?	Удалить этот набор?
+Its text is gone for good.	Его текст пропадёт насовсем.
+Added to the model menu	Добавлено в меню моделей

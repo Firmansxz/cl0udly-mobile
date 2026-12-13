@@ -179,3 +179,6 @@ Plus (\d+) more files in (.+)	Mais $1 arquivos em $2
 Delete /(.+)\?	Excluir /$1?
 Create a skill: (.+)	Criar uma habilidade: $1
 at (\d{1,2}:\d{2}(?: [AP]M)?)	às $1
+Show hidden models \((\d+)\)	Mostrar modelos ocultos ($1)
+Show in the model menu: tick the ones your key can use \((\d+) of (\d+)\)	Mostrar no menu de modelos: marque os que sua chave pode usar ($1 de $2)
+Clear undo history \((.+)\)	Limpar histórico para desfazer ($1)
