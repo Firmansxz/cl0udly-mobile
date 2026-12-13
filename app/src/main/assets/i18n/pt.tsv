@@ -1016,7 +1016,7 @@ Fastest, done inside the app	Mais rápido: feito dentro do app
 File edits	Edições de arquivo
 Files that OpenCode creates in your sessions will show up here.	Os arquivos que o OpenCode cria nas suas sessões aparecerão aqui.
 Find and fix a bug in my project	Encontre e corrija um bug no meu projeto
-Find it in the OpenCode console under API Keys. It starts with “sk-”.	Encontre-o no console do OpenCode em API Keys. Começa com “sk-”.
+Find it in the OpenCode console under API Keys. It starts with “oc_sk_”.	Encontre-o no console do OpenCode em API Keys. Começa com “oc_sk_”.
 Finish in your browser	Conclua no seu navegador
 First rule of cl0udly:	Primeira regra do cl0udly:
 Fit more on the screen	Caiba mais na tela
