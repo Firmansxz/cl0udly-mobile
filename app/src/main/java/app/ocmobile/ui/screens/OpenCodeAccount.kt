@@ -91,7 +91,7 @@ private const val CONSOLE = "https://opencode.ai/console"
 // new keys are oc_sk_…, old ones sk-…; picked out of the clipboard and the console page
 private val KEY_RE = Regex("(?:oc_)?sk[-_][A-Za-z0-9_-]{24,}")
 // typed by hand: any long token, the server says whether it works
-private val TYPED_KEY_RE = Regex("[A-Za-z0-9_.-]{20,}")
+private val TYPED_KEY_RE = Regex("[A-Za-z0-9_-]{20,}")
 
 /*
  * Connecting an OpenCode account: one API key works for both Zen (pay as you go) and Go (subscription).
