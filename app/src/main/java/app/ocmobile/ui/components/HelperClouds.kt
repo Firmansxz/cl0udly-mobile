@@ -320,7 +320,7 @@ private fun HelperCard(r: HelperRun, variant: Int, close: () -> Unit) {
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Txt(Team.display(r.agent), size = 19.sp, weight = FontWeight.SemiBold, maxLines = 1)
-                Txt(listOf(Team.cost(ref), statusText(r.status)).joinToString("  ·  "), size = 13.sp, color = c.textDim, maxLines = 1)
+                Txt(listOf(Team.cost(ref), statusText(r.status)).joinToString(", "), size = 13.sp, color = c.textDim, maxLines = 1)
             }
             IconBtn(Ic.Close, close, contentDescription = app.ocmobile.data.I18n.t("Close"))
         }

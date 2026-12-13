@@ -643,7 +643,7 @@ private fun AddSheet(
                     PickRow(if (t) "Attach file" else "Files", onFiles, icon = Ic.FileUp, trailing = if (t) "@" else null)
                     if (!t) Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(c.border))
                     PickRow(if (t) "Switch permission" else "Permission", { page = "perm" }, icon = Ic.Shield, trailing = permLabel[prefs.permissionMode], chevron = !t)
-                    PickRow(if (t) "Switch agent" else "Agent", { page = "agent" }, icon = Ic.Bot, trailing = if (t) "tab · " + prefs.agent else prefs.agent.replaceFirstChar { it.uppercase() }, chevron = !t)
+                    PickRow(if (t) "Switch agent" else "Agent", { page = "agent" }, icon = Ic.Bot, trailing = if (t) "tab, " + prefs.agent else prefs.agent.replaceFirstChar { it.uppercase() }, chevron = !t)
                     PickRow(if (t) "Toggle plan mode" else "Plan mode", { prefs.agent = if (prefs.agent == "plan") "build" else "plan" }, icon = Ic.ListCheck, selected = !t && prefs.agent == "plan", trailing = if (t) (if (prefs.agent == "plan") "on" else "off") else null)
                     if (!t) Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(c.border))
                     PickRow(if (t) "Connectors (MCP)" else "Connectors", { onDismiss(); nav.push(Route.Connectors) }, icon = Ic.Puzzle, chevron = !t)
@@ -720,7 +720,7 @@ fun ModelSheet(start: String = "main", onTeam: (() -> Unit)? = null, onDismiss: 
                             m.limit?.context?.takeIf { it > 0 }?.let { add("${it / 1000}k ctx") }
                             if (m.supportsImages) add("images")
                             if (m.reasoning) add("reasoning")
-                        }.joinToString(" · ")
+                        }.joinToString(", ")
                         PickRow(m.name.ifBlank { m.id }, {
                             pickModel(p.id, m)
                             if (m.variantNames.isEmpty()) onDismiss()
@@ -911,7 +911,7 @@ private fun ClaudeModelMain(current: app.ocmobile.api.ModelInfo?, onDismiss: () 
                     m.limit?.context?.takeIf { it > 0 }?.let { add("${it / 1000}k context") }
                     if (m.supportsImages) add("images")
                     if (m.reasoning) add("reasoning")
-                }.joinToString(" · ")
+                }.joinToString(", ")
                 Row(
                     Modifier.fillMaxWidth().background(c.surface).tap(scale = 1f) {
                         pickModel(pid, m)
@@ -957,7 +957,7 @@ private fun ClaudeModelMain(current: app.ocmobile.api.ModelInfo?, onDismiss: () 
         }
         if (prefs.megaEnabled) Box(Modifier.padding(bottom = 14.dp)) {
             SettingsGroup {
-                SettingsRow("Mega search", subtitle = "Beta · searches the web for a long time", trailing = { if (prefs.megaArmed) Ico(Ic.Check, tint = c.link, size = 24.dp) }, onClick = { prefs.megaArmed = true; onDismiss() })
+                SettingsRow("Mega search", subtitle = "Beta, searches the web for a long time", trailing = { if (prefs.megaArmed) Ico(Ic.Check, tint = c.link, size = 24.dp) }, onClick = { prefs.megaArmed = true; onDismiss() })
             }
         }
         SettingsGroup {

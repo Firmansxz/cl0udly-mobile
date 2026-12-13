@@ -96,7 +96,7 @@ Compact	Compacto
 Compiling thoughts…	Compilando pensamentos…
 Connected	Conectado
 Connectors	Conectores
-Connectors · MCP	Conectores · MCP
+Connectors, MCP	Conectores, MCP
 Context	Contexto
 Continue	Continuar
 Copied	Copiado
@@ -143,7 +143,7 @@ Explain	Explicar
 Export	Exportar
 Export as Markdown	Exportar como Markdown
 Failed	Falhou
-Fast open models · free tier	Modelos abertos rápidos · nível gratuito
+Fast open models, free tier	Modelos abertos rápidos, nível gratuito
 Feeling fluffy today.	Hoje estou bem fofinho.
 File	Arquivo
 Files	Arquivos
@@ -908,11 +908,11 @@ Autocompact buffer	Buffer de compactação automática
 Backup failed	Falha no backup
 Before the first Mega search	Antes da primeira busca Mega
 Best ping-pong rally	Melhor rally de pingue-pongue
-Beta · in the model menu	Beta · no menu de modelos
-Beta · off	Beta · desativado
-Beta · searches the web for a long time	Beta · pesquisa a web por um longo tempo
+Beta, in the model menu	Beta, no menu de modelos
+Beta, off	Beta, desativado
+Beta, searches the web for a long time	Beta, pesquisa a web por um longo tempo
 Brackets balanced. Go.	Chaves balanceadas. Vai.
-Build · pickle	Build · pickle
+Build, pickle	Build, pickle
 Built in	Integrado
 By date	Por data
 Can't reach the computer	Não foi possível acessar o computador
@@ -961,7 +961,7 @@ Continue with GitHub	Continuar com GitHub
 Continue with Google	Continuar com Google
 Control OpenCode that runs on your computer. On it, run this to start OpenCode and show a QR code:	Controle o OpenCode que roda no seu computador. Nele, execute isto: ele inicia o OpenCode e mostra um código QR:
 Copilot doesn't offer this model on your plan. Pick another one.	O Copilot não oferece este modelo no seu plano. Escolha outro.
-Copilot · free plan	Copilot · plano gratuito
+Copilot, free plan	Copilot, plano gratuito
 Copilot's free limit for this month is used up.	O limite gratuito do Copilot deste mês acabou.
 Copilot's free models	Modelos gratuitos do Copilot
 Copy all	Copiar tudo
@@ -1032,7 +1032,7 @@ Frees up in	Libera em
 From OpenCode (channel)	Do OpenCode (canal)
 From a custom GPT or a Claude project	De um GPT personalizado ou de um projeto do Claude
 Full plays the solar system once per app start, then only the flight to Earth. Off shows the list alone.	Completo reproduz o sistema solar uma vez a cada início do app, depois apenas o voo para a Terra. Desligado mostra apenas a lista.
-Gemini · free tier	Gemini · plano gratuito
+Gemini, free tier	Gemini, plano gratuito
 Gemini's free tier	Plano gratuito do Gemini
 Generous limits on strong open models for everyday coding.	Limites generosos em modelos abertos fortes para programação do dia a dia.
 Get a key at opencode.ai/console (Go and Zen use the same console).	Obtenha uma chave em opencode.ai/console (Go e Zen usam o mesmo console).
@@ -1089,7 +1089,7 @@ Let the model decide	Deixe o modelo decidir
 Limits (USD)	Limites (USD)
 Limits estimated on this device.	Limites estimados neste dispositivo.
 Live long	Vida longa
-Live · reloads when OpenCode edits files	Ao vivo · recarrega quando o OpenCode edita arquivos
+Live, reloads when OpenCode edits files	Ao vivo, recarrega quando o OpenCode edita arquivos
 Log out	Sair
 Looking for the first pages…	Procurando as primeiras páginas…
 Looks for a new version when the app starts	Procura uma nova versão quando o app inicia
@@ -1185,8 +1185,8 @@ OpenCode mobile	OpenCode mobile
 OpenCode needs your OK	O OpenCode precisa do seu OK
 OpenCode on it will work from this phone: chats, code and files.	O OpenCode nele vai funcionar a partir deste celular: chats, código e arquivos.
 OpenCode on this phone	OpenCode neste celular
-OpenCode · Desktop	OpenCode · Desktop
-OpenCode · Terminal	OpenCode · Terminal
+OpenCode, Desktop	OpenCode, Desktop
+OpenCode, Terminal	OpenCode, Terminal
 Opening the installer…	Abrindo o instalador…
 Opens an issue on GitHub with the details filled in	Abre uma issue no GitHub com os detalhes preenchidos
 Opens your browser for a moment	Abre o seu navegador por um momento
@@ -1325,7 +1325,7 @@ System tools	Ferramentas do sistema
 Talk is cheap.	Falar é fácil.
 Tap a voice to hear it.	Toque em uma voz para ouvi-la.
 Tap the key's copy button and come back	Toque no botão de copiar da chave e volte
-Team · 2 working	Equipe · 2 trabalhando
+Team, 2 working	Equipe, 2 trabalhando
 Tell it something	Diga algo a ele
 Temperature 0–2 (empty: the model's default)	Temperatura 0–2 (vazio: padrão do modelo)
 That didn't work	Isso não funcionou
@@ -1399,7 +1399,7 @@ Want more models?	Quer mais modelos?
 We're gonna need	Vamos precisar
 Web fetch	Buscar na web
 Web page	Página da web
-Weekly · all models	Semanal · todos os modelos
+Weekly, all models	Semanal, todos os modelos
 What OpenCode can do	O que o OpenCode pode fazer
 What OpenCode sees	O que o OpenCode vê
 What are we working on?	No que estamos trabalhando?
@@ -1793,8 +1793,8 @@ OpenCode server	Servidor do OpenCode
 Connect to this computer?	Conectar a este computador?
 Connected to your computer	Conectado ao seu computador
 Reconnecting to the computer…	Reconectando ao computador…
-Video ·	Vídeo ·
-Image ·	Imagem ·
+Video,	Vídeo,
+Image,	Imagem,
 Build	Build
 · starting the server on this phone…	· iniciando o servidor neste celular…
 Hi.	Oi.
@@ -1822,8 +1822,8 @@ $10 / month	US$ 10 / mês
 Try: “remind me in 20 minutes to stretch”, “take a photo of the board and turn it into notes”, “save the report to Downloads”.\n\nCamera, alarm, clipboard and links work while the app is open: Android doesn't let apps do that from the background.	Experimente: “me lembra daqui a 20 minutos de alongar”, “tira uma foto do quadro e transforma em anotações”, “salva o relatório em Downloads”.\n\nCâmera, alarme, área de transferência e links funcionam com o app aberto: o Android não deixa apps fazerem isso em segundo plano.
 online	online
 Claude or ChatGPT .zip, .skill, SKILL.md	.zip do Claude ou do ChatGPT, .skill, SKILL.md
-· helps without asking	· ajuda sem perguntar
-· asks first	· pergunta antes
+, helps without asking	, ajuda sem perguntar
+, asks first	, pergunta antes
 Edited	Editou
 Rewrote	Reescreveu
 Created	Criou
@@ -1831,9 +1831,9 @@ Read	Leu
 Searched	Pesquisou
 Opened	Abriu
 Helper:	Auxiliar:
-cl0udly · winter	cl0udly · inverno
-cl0udly · winter light	cl0udly · inverno claro
-cl0udly · light	cl0udly · claro
+cl0udly, winter	cl0udly, inverno
+cl0udly, winter light	cl0udly, inverno claro
+cl0udly, light	cl0udly, claro
 Reminder	Lembrete
 Notification	Notificação
 Show a notification on the phone right now	Mostra uma notificação no celular agora mesmo

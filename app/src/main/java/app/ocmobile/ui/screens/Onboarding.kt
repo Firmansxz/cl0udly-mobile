@@ -182,7 +182,7 @@ fun Onboarding() {
 private fun SetupLine(rt: RuntimeState) {
     val c = Oc.c
     val (text, dot, p) = when (rt) {
-        is RuntimeState.Installing -> Triple("Setting up OpenCode · ${app.ocmobile.data.I18n.t(rt.step)}" + (rt.progress?.let { " · ${(it * 100).toInt()}%" } ?: ""), c.accent, rt.progress)
+        is RuntimeState.Installing -> Triple("Setting up OpenCode, ${app.ocmobile.data.I18n.t(rt.step)}" + (rt.progress?.let { ", ${(it * 100).toInt()}%" } ?: ""), c.accent, rt.progress)
         is RuntimeState.InstallFailed -> Triple("Setup stopped. You can retry on the last step", c.danger, null)
         is RuntimeState.Running -> Triple("OpenCode is ready", c.ok, 1f)
         is RuntimeState.NotInstalled -> Triple("Preparing…", c.textDim, null)

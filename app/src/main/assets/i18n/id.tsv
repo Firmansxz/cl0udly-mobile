@@ -96,7 +96,7 @@ Compact	Kompak
 Compiling thoughts…	Mengompilasi pikiran…
 Connected	Terhubung
 Connectors	Konektor
-Connectors · MCP	Konektor · MCP
+Connectors, MCP	Konektor, MCP
 Context	Konteks
 Continue	Lanjutkan
 Copied	Disalin
@@ -143,7 +143,7 @@ Explain	Jelaskan
 Export	Ekspor
 Export as Markdown	Ekspor sebagai Markdown
 Failed	Gagal
-Fast open models · free tier	Model terbuka cepat · tingkat gratis
+Fast open models, free tier	Model terbuka cepat, tingkat gratis
 Feeling fluffy today.	Merasa sangat lembut hari ini.
 File	File
 Files	File
@@ -908,11 +908,11 @@ Autocompact buffer	Buffer pemadatan otomatis
 Backup failed	Pencadangan gagal
 Before the first Mega search	Sebelum pencarian Mega pertama
 Best ping-pong rally	Rally pingpong terbaik
-Beta · in the model menu	Beta · di menu model
-Beta · off	Beta · nonaktif
-Beta · searches the web for a long time	Beta · mencari di web dalam waktu lama
+Beta, in the model menu	Beta, di menu model
+Beta, off	Beta, nonaktif
+Beta, searches the web for a long time	Beta, mencari di web dalam waktu lama
 Brackets balanced. Go.	Kurung seimbang. Mulai.
-Build · pickle	Build · pickle
+Build, pickle	Build, pickle
 Built in	Bawaan
 By date	Menurut tanggal
 Can't reach the computer	Tidak dapat menghubungi komputer
@@ -961,7 +961,7 @@ Continue with GitHub	Lanjutkan dengan GitHub
 Continue with Google	Lanjutkan dengan Google
 Control OpenCode that runs on your computer. On it, run this to start OpenCode and show a QR code:	Kendalikan OpenCode yang berjalan di komputer Anda. Di komputer itu, jalankan ini untuk memulai OpenCode dan menampilkan kode QR:
 Copilot doesn't offer this model on your plan. Pick another one.	Copilot tidak menawarkan model ini dalam paket Anda. Pilih model lain.
-Copilot · free plan	Copilot · paket gratis
+Copilot, free plan	Copilot, paket gratis
 Copilot's free limit for this month is used up.	Batas gratis Copilot bulan ini sudah habis.
 Copilot's free models	Model gratis Copilot
 Copy all	Salin semua
@@ -1032,7 +1032,7 @@ Frees up in	Bebas dalam
 From OpenCode (channel)	Dari OpenCode (saluran)
 From a custom GPT or a Claude project	Dari GPT khusus atau proyek Claude
 Full plays the solar system once per app start, then only the flight to Earth. Off shows the list alone.	Mode Penuh memutar tata surya sekali per mulai aplikasi, lalu hanya penerbangan ke Bumi. Nonaktif hanya menampilkan daftar.
-Gemini · free tier	Gemini · tingkat gratis
+Gemini, free tier	Gemini, tingkat gratis
 Gemini's free tier	Tingkat gratis Gemini
 Generous limits on strong open models for everyday coding.	Batas besar untuk model terbuka yang kuat untuk coding sehari-hari.
 Get a key at opencode.ai/console (Go and Zen use the same console).	Dapatkan kunci di opencode.ai/console (Go dan Zen menggunakan konsol yang sama).
@@ -1089,7 +1089,7 @@ Let the model decide	Biarkan model memutuskan
 Limits (USD)	Batas (USD)
 Limits estimated on this device.	Batas diperkirakan di perangkat ini.
 Live long	Panjang umur
-Live · reloads when OpenCode edits files	Live · memuat ulang saat OpenCode mengedit file
+Live, reloads when OpenCode edits files	Live, memuat ulang saat OpenCode mengedit file
 Log out	Keluar
 Looking for the first pages…	Mencari halaman pertama…
 Looks for a new version when the app starts	Memeriksa versi baru saat aplikasi dimulai
@@ -1185,8 +1185,8 @@ OpenCode mobile	OpenCode mobile
 OpenCode needs your OK	OpenCode memerlukan persetujuan Anda
 OpenCode on it will work from this phone: chats, code and files.	OpenCode di perangkat itu akan bekerja dari ponsel ini: chat, kode, dan file.
 OpenCode on this phone	OpenCode di ponsel ini
-OpenCode · Desktop	OpenCode · Desktop
-OpenCode · Terminal	OpenCode · Terminal
+OpenCode, Desktop	OpenCode, Desktop
+OpenCode, Terminal	OpenCode, Terminal
 Opening the installer…	Membuka penginstal…
 Opens an issue on GitHub with the details filled in	Membuka issue di GitHub dengan detail yang sudah diisi
 Opens your browser for a moment	Membuka browser Anda sesaat
@@ -1325,7 +1325,7 @@ System tools	Alat sistem
 Talk is cheap.	Bicara itu murah.
 Tap a voice to hear it.	Ketuk suara untuk mendengarnya.
 Tap the key's copy button and come back	Ketuk tombol salin kunci dan kembali
-Team · 2 working	Tim · 2 bekerja
+Team, 2 working	Tim, 2 bekerja
 Tell it something	Katakan sesuatu kepadanya
 Temperature 0–2 (empty: the model's default)	Temperature 0–2 (kosong: default model)
 That didn't work	Itu tidak berhasil
@@ -1399,7 +1399,7 @@ Want more models?	Anda ingin model lebih banyak?
 We're gonna need	Kita akan membutuhkan
 Web fetch	Ambil web
 Web page	Halaman web
-Weekly · all models	Mingguan · semua model
+Weekly, all models	Mingguan, semua model
 What OpenCode can do	Apa yang dapat dilakukan OpenCode
 What OpenCode sees	Apa yang dilihat OpenCode
 What are we working on?	Apa yang sedang kita kerjakan?
@@ -1793,8 +1793,8 @@ OpenCode server	Server OpenCode
 Connect to this computer?	Hubungkan ke komputer ini?
 Connected to your computer	Terhubung ke komputer Anda
 Reconnecting to the computer…	Menyambung ulang ke komputer…
-Video ·	Video ·
-Image ·	Gambar ·
+Video,	Video,
+Image,	Gambar,
 Build	Build
 · starting the server on this phone…	· memulai server di ponsel ini…
 Hi.	Hai.
@@ -1822,8 +1822,8 @@ $10 / month	$10 / bulan
 Try: “remind me in 20 minutes to stretch”, “take a photo of the board and turn it into notes”, “save the report to Downloads”.\n\nCamera, alarm, clipboard and links work while the app is open: Android doesn't let apps do that from the background.	Coba: “ingatkan saya dalam 20 menit untuk meregangkan badan”, “ambil foto papan dan ubah menjadi catatan”, “simpan laporan ke Unduhan”.\n\nKamera, alarm, papan klip, dan tautan berfungsi saat aplikasi terbuka: Android tidak mengizinkan aplikasi melakukannya dari latar belakang.
 online	online
 Claude or ChatGPT .zip, .skill, SKILL.md	.zip dari Claude atau ChatGPT, .skill, SKILL.md
-· helps without asking	· membantu tanpa bertanya
-· asks first	· bertanya dahulu
+, helps without asking	, membantu tanpa bertanya
+, asks first	, bertanya dahulu
 Edited	Diedit
 Rewrote	Ditulis ulang
 Created	Dibuat
@@ -1831,9 +1831,9 @@ Read	Dibaca
 Searched	Dicari
 Opened	Dibuka
 Helper:	Asisten:
-cl0udly · winter	cl0udly · musim dingin
-cl0udly · winter light	cl0udly · musim dingin terang
-cl0udly · light	cl0udly · terang
+cl0udly, winter	cl0udly, musim dingin
+cl0udly, winter light	cl0udly, musim dingin terang
+cl0udly, light	cl0udly, terang
 Reminder	Pengingat
 Notification	Notifikasi
 Show a notification on the phone right now	Tampilkan notifikasi di ponsel sekarang juga

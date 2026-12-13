@@ -57,7 +57,7 @@ class ServerService : Service() {
                 launch {
                     Graph.runtime.state.collect { s ->
                         val text = when (s) {
-                            is RuntimeState.Running -> "OpenCode ${s.version} · localhost:${Graph.prefs.serverPort}"
+                            is RuntimeState.Running -> "OpenCode ${s.version}, localhost:${Graph.prefs.serverPort}"
                             is RuntimeState.Crashed -> "Server crashed"
                             else -> "Starting server…"
                         }

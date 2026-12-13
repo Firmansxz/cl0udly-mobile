@@ -96,7 +96,7 @@ Compact	Сжать
 Compiling thoughts…	Компилирую мысли…
 Connected	Подключено
 Connectors	Коннекторы
-Connectors · MCP	Коннекторы · MCP
+Connectors, MCP	Коннекторы, MCP
 Context	Контекст
 Continue	Продолжить
 Copied	Скопировано
@@ -143,7 +143,7 @@ Explain	Объяснить
 Export	Экспорт
 Export as Markdown	Экспорт в Markdown
 Failed	Ошибка
-Fast open models · free tier	Быстрые открытые модели · бесплатно
+Fast open models, free tier	Быстрые открытые модели, бесплатно
 Feeling fluffy today.	Сегодня я особенно пушистое.
 File	Файл
 Files	Файлы
@@ -908,11 +908,11 @@ Autocompact buffer	Автосжатие буфера
 Backup failed	Сбой резервного копирования
 Before the first Mega search	Перед первым Mega-поиском
 Best ping-pong rally	Лучший розыгрыш в пинг-понге
-Beta · in the model menu	Бета · в меню модели
-Beta · off	Бета · выкл
-Beta · searches the web for a long time	Бета · долго ищет в сети
+Beta, in the model menu	Бета, в меню модели
+Beta, off	Бета, выкл
+Beta, searches the web for a long time	Бета, долго ищет в сети
 Brackets balanced. Go.	Скобки сбалансированы. Поехали.
-Build · pickle	Сборка · pickle
+Build, pickle	Сборка, pickle
 Built in	Встроенный
 By date	По дате
 Can't reach the computer	Не удаётся связаться с компьютером
@@ -961,7 +961,7 @@ Continue with GitHub	Продолжить с GitHub
 Continue with Google	Продолжить с Google
 Control OpenCode that runs on your computer. On it, run this to start OpenCode and show a QR code:	Управляй OpenCode, который работает на твоём компьютере. На нём выполни это: запустится OpenCode и покажет QR-код:
 Copilot doesn't offer this model on your plan. Pick another one.	Copilot не предлагает эту модель на твоём тарифе. Выбери другую.
-Copilot · free plan	Copilot · бесплатный тариф
+Copilot, free plan	Copilot, бесплатный тариф
 Copilot's free limit for this month is used up.	Бесплатный лимит Copilot на этот месяц исчерпан.
 Copilot's free models	Бесплатные модели Copilot
 Copy all	Скопировать всё
@@ -1032,7 +1032,7 @@ Frees up in	Освободится через
 From OpenCode (channel)	Из OpenCode (канал)
 From a custom GPT or a Claude project	Из кастомного GPT или проекта Claude
 Full plays the solar system once per app start, then only the flight to Earth. Off shows the list alone.	Полный режим: солнечная система проигрывается один раз при запуске приложения, затем только полёт к Земле. Выкл показывает только список.
-Gemini · free tier	Gemini · бесплатный тариф
+Gemini, free tier	Gemini, бесплатный тариф
 Gemini's free tier	Бесплатный тариф Gemini
 Generous limits on strong open models for everyday coding.	Щедрые лимиты на мощные открытые модели для повседневного кодинга.
 Get a key at opencode.ai/console (Go and Zen use the same console).	Получи ключ на opencode.ai/console (Go и Zen используют ту же консоль).
@@ -1089,7 +1089,7 @@ Let the model decide	Пусть модель решает
 Limits (USD)	Лимиты (USD)
 Limits estimated on this device.	Лимиты оцениваются на этом устройстве.
 Live long	Живи долго
-Live · reloads when OpenCode edits files	Live · перезагружается, когда OpenCode редактирует файлы
+Live, reloads when OpenCode edits files	Live, перезагружается, когда OpenCode редактирует файлы
 Log out	Выйти
 Looking for the first pages…	Ищем первые страницы…
 Looks for a new version when the app starts	Ищет новую версию при запуске приложения
@@ -1185,8 +1185,8 @@ OpenCode mobile	OpenCode mobile
 OpenCode needs your OK	OpenCode нужно твоё согласие
 OpenCode on it will work from this phone: chats, code and files.	OpenCode на нём будет работать с этого телефона: чаты, код и файлы.
 OpenCode on this phone	OpenCode на этом телефоне
-OpenCode · Desktop	OpenCode · Desktop
-OpenCode · Terminal	OpenCode · Terminal
+OpenCode, Desktop	OpenCode, Desktop
+OpenCode, Terminal	OpenCode, Terminal
 Opening the installer…	Открываем установщик…
 Opens an issue on GitHub with the details filled in	Открывает issue на GitHub с заполненными данными
 Opens your browser for a moment	На мгновение открывает твой браузер
@@ -1325,7 +1325,7 @@ System tools	Системные инструменты
 Talk is cheap.	Слова дешевы.
 Tap a voice to hear it.	Коснись голоса, чтобы услышать его.
 Tap the key's copy button and come back	Нажми кнопку копирования ключа и вернись
-Team · 2 working	Команда · 2 в работе
+Team, 2 working	Команда, 2 в работе
 Tell it something	Скажи ему что-нибудь
 Temperature 0–2 (empty: the model's default)	Температура 0–2 (пусто: значение модели по умолчанию)
 That didn't work	Не сработало
@@ -1399,7 +1399,7 @@ Want more models?	Хочешь больше моделей?
 We're gonna need	Нам понадобится
 Web fetch	Веб-загрузка
 Web page	Веб-страница
-Weekly · all models	Еженедельно · все модели
+Weekly, all models	Еженедельно, все модели
 What OpenCode can do	Что умеет OpenCode
 What OpenCode sees	Что видит OpenCode
 What are we working on?	Над чем мы работаем?
@@ -1793,8 +1793,8 @@ OpenCode server	Сервер OpenCode
 Connect to this computer?	Подключиться к этому компьютеру?
 Connected to your computer	Подключено к твоему компьютеру
 Reconnecting to the computer…	Переподключаюсь к компьютеру…
-Video ·	Видео ·
-Image ·	Картинка ·
+Video,	Видео,
+Image,	Картинка,
 Build	Build
 · starting the server on this phone…	· запускаю сервер на этом телефоне…
 Hi.	Привет.
@@ -1822,8 +1822,8 @@ $10 / month	$10 в месяц
 Try: “remind me in 20 minutes to stretch”, “take a photo of the board and turn it into notes”, “save the report to Downloads”.\n\nCamera, alarm, clipboard and links work while the app is open: Android doesn't let apps do that from the background.	Попробуй: «напомни через 20 минут размяться», «сфоткай доску и сделай из этого заметки», «сохрани отчёт в Загрузки».\n\nКамера, будильник, буфер обмена и ссылки работают, пока приложение открыто: Android не даёт приложениям делать это в фоне.
 online	онлайн
 Claude or ChatGPT .zip, .skill, SKILL.md	.zip из Claude или ChatGPT, .skill, SKILL.md
-· helps without asking	· помогает без спроса
-· asks first	· сначала спрашивает
+, helps without asking	, помогает без спроса
+, asks first	, сначала спрашивает
 Edited	Изменил
 Rewrote	Переписал
 Created	Создал
@@ -1831,9 +1831,9 @@ Read	Прочитал
 Searched	Искал
 Opened	Открыл
 Helper:	Помощник:
-cl0udly · winter	cl0udly · зима
-cl0udly · winter light	cl0udly · зима, светлая
-cl0udly · light	cl0udly · светлая
+cl0udly, winter	cl0udly, зима
+cl0udly, winter light	cl0udly, зима, светлая
+cl0udly, light	cl0udly, светлая
 Reminder	Напоминание
 Notification	Уведомление
 Show a notification on the phone right now	Показать уведомление на телефоне прямо сейчас

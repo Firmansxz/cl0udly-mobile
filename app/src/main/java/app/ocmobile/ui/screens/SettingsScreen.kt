@@ -85,7 +85,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
     val hasGo = providers.any { it.id == "opencode-go" }
     val modelLabel = Graph.catalog.selectedLabel()
     val serverText = when (rt) {
-        is RuntimeState.Running -> "Running · OpenCode ${(rt as RuntimeState.Running).version}"
+        is RuntimeState.Running -> "Running, OpenCode ${(rt as RuntimeState.Running).version}"
         is RuntimeState.Starting -> "Starting…"
         is RuntimeState.Crashed -> "Crashed"
         else -> "Stopped"
@@ -248,9 +248,9 @@ fun CapabilitiesScreen(nav: Nav) {
                 SettingsRow("Memory", subtitle = if (prefs.memoryEnabled) "${app.ocmobile.data.Memory.shelves().size} shelves" else "Off", icon = Ic.Scroll, onClick = { nav.push(Route.Memory) })
                 SettingsRow("Custom instructions", subtitle = app.ocmobile.data.Instructions.active()?.name ?: app.ocmobile.data.I18n.t("Off"), icon = Ic.Edit, onClick = { nav.push(Route.Instructions) })
                 SettingsRow("Agents", subtitle = prefs.agent.replaceFirstChar { it.uppercase() }, icon = Ic.Bot, onClick = { nav.push(Route.Agents) })
-                SettingsRow("Team", subtitle = when (prefs.teamMode) { "manual" -> "Your team · ${app.ocmobile.data.Team.members.size} helpers"; "auto" -> "Automatic · up to ${app.ocmobile.data.Team.max} helpers"; else -> "Off" }, icon = Ic.Users, onClick = { nav.push(Route.Team) })
-                SettingsRow("Mega search", subtitle = if (prefs.megaEnabled) "Beta · in the model menu" else "Beta · off", icon = Ic.Globe, onClick = { nav.push(Route.MegaSettings) })
-                SettingsRow("Skills", subtitle = "${app.ocmobile.data.Skills.local().size} skills · type / in a chat", icon = Ic.Scroll, onClick = { nav.push(Route.Skills) })
+                SettingsRow("Team", subtitle = when (prefs.teamMode) { "manual" -> "Your team, ${app.ocmobile.data.Team.members.size} helpers"; "auto" -> "Automatic, up to ${app.ocmobile.data.Team.max} helpers"; else -> "Off" }, icon = Ic.Users, onClick = { nav.push(Route.Team) })
+                SettingsRow("Mega search", subtitle = if (prefs.megaEnabled) "Beta, in the model menu" else "Beta, off", icon = Ic.Globe, onClick = { nav.push(Route.MegaSettings) })
+                SettingsRow("Skills", subtitle = "${app.ocmobile.data.Skills.local().size} skills, type / in a chat", icon = Ic.Scroll, onClick = { nav.push(Route.Skills) })
             }
             // cl0udly: the empty space under the list gets a small cloud with a hint
             if (Oc.look.id == "cloud") Column(Modifier.fillMaxWidth().padding(top = 72.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -418,7 +418,7 @@ fun OcSettingsScreen(nav: Nav) {
             SettingsGroup {
                 SettingsRow("Providers", subtitle = "Sign-ins, API keys, your own server (Ollama, vLLM)", icon = Ic.Key, onClick = { nav.push(Route.Providers) })
                 SettingsRow("Local server", subtitle = when (rt) {
-                    is RuntimeState.Running -> "Running · OpenCode ${(rt as RuntimeState.Running).version}"
+                    is RuntimeState.Running -> "Running, OpenCode ${(rt as RuntimeState.Running).version}"
                     is RuntimeState.Starting -> "Starting…"; is RuntimeState.Crashed -> "Restarting…"; else -> "Stopped"
                 }, icon = Ic.Server, onClick = { nav.push(Route.Server) })
                 SettingsRow("Config (opencode.json)", icon = Ic.Code, onClick = { nav.push(Route.ConfigEditor) })

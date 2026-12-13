@@ -1,5 +1,6 @@
 package app.ocmobile.ui.components
 
+import androidx.compose.ui.graphics.compositeOver
 import app.ocmobile.ui.theme.kimiLike
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.animateContentSize
@@ -104,7 +105,7 @@ fun KimiModelPill(onClick: () -> Unit) {
     val providers by Graph.catalog.providers.collectAsState()
     val name = providers.firstOrNull { it.id == prefs.providerId }?.models?.get(prefs.modelId)?.name?.takeIf { it.isNotBlank() } ?: prefs.modelId.ifBlank { "Model" }
     Row(
-        Modifier.padding(start = 8.dp).height(48.dp).widthIn(max = 196.dp).clip(CircleShape)
+        Modifier.padding(start = 8.dp).height(48.dp).widthIn(max = (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp - 168).coerceIn(160, 260).dp).clip(CircleShape)
             .background(if (Oc.almost) androidx.compose.ui.graphics.Color.Transparent else c.surfaceHigh.copy(alpha = 0.7f))
             .border(1.dp, c.border, CircleShape).tap(scale = 0.97f, onClick = onClick).padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -114,9 +115,20 @@ fun KimiModelPill(onClick: () -> Unit) {
             Spacer(Modifier.width(7.dp))
             Txt("beta", size = 15.sp, color = c.textDim, maxLines = 1)
         } else {
-            Txt("OpenCode", size = 17.sp, maxLines = 1)   // the model runs through OpenCode, so that's what we say, in any look
-            Spacer(Modifier.width(7.dp))
-            Txt(name.removeSuffix(" Free"), Modifier.weight(1f, fill = false), size = 17.sp, color = c.textDim, maxLines = 1)
+            // the model runs through OpenCode, so that's what we say, in any look; when both don't fit (a small phone,
+            // large text) the model's own name matters more and "OpenCode" steps aside
+            val model = name.removeSuffix(" Free")
+            val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+            val style = androidx.compose.ui.text.TextStyle(fontSize = 17.sp, fontFamily = Oc.body)
+            val room = (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp - 168).coerceIn(160, 260).dp - 36.dp
+            val needed = with(androidx.compose.ui.platform.LocalDensity.current) {
+                (measurer.measure("OpenCode", style).size.width + measurer.measure(model, style).size.width).toDp() + 7.dp
+            }
+            if (needed <= room || model.length <= 6) {
+                Txt("OpenCode", size = 17.sp, maxLines = 1)
+                Spacer(Modifier.width(7.dp))
+            }
+            Txt(model, Modifier.weight(1f, fill = false), size = 17.sp, color = if (needed <= room) c.textDim else c.text, maxLines = 1)
         }
     }
 }
@@ -402,7 +414,7 @@ private fun describe(m: ModelInfo): String = buildList {
     m.limit?.context?.takeIf { it > 0 }?.let { add(if (it >= 1_000_000) "${it / 1_000_000}M context" else "${it / 1000}k context") }
     if (m.reasoning) add("thinks before answering")
     if (m.supportsImages) add("sees images")
-}.joinToString(" · ").replaceFirstChar { it.uppercase() }
+}.joinToString(", ").replaceFirstChar { it.uppercase() }
 
 @Composable
 private fun KimiPanelRow(title: String, sub: String?, selected: Boolean, onClick: () -> Unit) {
@@ -639,7 +651,7 @@ fun AskIdeas(code: Boolean, onPick: (String) -> Unit) {
     val ideas = remember(code) { (if (code) CODE_IDEAS else CHAT_IDEAS).shuffled().take(3) }
     Column(Modifier.padding(horizontal = 32.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ideas.forEach { t ->
-            Box(Modifier.clip(RoundedCornerShape(18.dp)).background(c.text.copy(alpha = 0.06f)).tap(scale = 0.97f) { onPick(t) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Box(Modifier.clip(RoundedCornerShape(18.dp)).background(c.text.copy(alpha = 0.06f).compositeOver(c.bg)).tap(scale = 0.97f) { onPick(t) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
                 Txt(t, size = 15.sp, color = c.textDim, maxLines = 1)
             }
         }

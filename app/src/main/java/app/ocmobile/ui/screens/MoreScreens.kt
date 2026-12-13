@@ -168,13 +168,13 @@ fun ServerScreen(nav: Nav) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
             Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(24.dp)).background(c.surface).padding(20.dp)) {
                 val (label, color) = when (val s = rt) {
-                    is RuntimeState.Running -> "Running · OpenCode ${s.version}" to c.ok
+                    is RuntimeState.Running -> "Running, OpenCode ${s.version}" to c.ok
                     is RuntimeState.Starting -> "Starting…" to c.warn
                     is RuntimeState.Crashed -> s.message to c.danger
                     else -> "Stopped" to c.textDim
                 }
                 Txt(label, size = 19.sp, color = color)
-                Txt("Ubuntu 24.04 (proot) · 127.0.0.1:${prefs.serverPort}", size = 15.sp, color = c.textDim, modifier = Modifier.padding(top = 4.dp))
+                Txt("Ubuntu 24.04 (proot), 127.0.0.1:${prefs.serverPort}", size = 15.sp, color = c.textDim, modifier = Modifier.padding(top = 4.dp)) // i18n-ignore
                 Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (rt is RuntimeState.Running || rt is RuntimeState.Starting) SmallButton("Stop", { Graph.runtime.stopServer() }, danger = true)
                     else SmallButton("Start", { Graph.runtime.startServer() }, filled = true)

@@ -576,7 +576,7 @@ private fun ServerBanner(rt: RuntimeState) {
     }
 }
 
-/** "Chat deleted · Undo" at the bottom for a few seconds after a delete. */
+/** "Chat deleted, Undo" at the bottom for a few seconds after a delete. */
 @Composable
 private fun UndoHost() {
     val c = Oc.c
