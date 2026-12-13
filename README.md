@@ -117,10 +117,6 @@ Bugs and ideas go to [Issues](../../issues). Translations live in `app/src/main/
 
 This is a beta and there are bugs. It's mostly tested on a Pixel; reports from other phones help a lot.
 
-## Support
-
-cl0udly is free and stays whole without paying. If it saves you time, you can support the work on [GitHub Sponsors](https://github.com/sponsors/mistqkw) or [Ko-fi](https://ko-fi.com/mistqkw).
-
 ## License
 
 The app's own code is MIT (see `LICENSE`).

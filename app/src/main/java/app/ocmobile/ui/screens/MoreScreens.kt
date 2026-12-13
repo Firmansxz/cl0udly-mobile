@@ -403,10 +403,6 @@ object Links {
     const val ALMOST = "https://almost-apps.vercel.app/en"
     const val SITE = "$ALMOST/download/cl0udly"
     const val TELEGRAM = "https://t.me/almost_offi"
-    const val SPONSOR = "https://t.me/AIWorldXD"
-    /** Money for the work, by choice only: cl0udly stays whole without it. */
-    const val GITHUB_SPONSORS = "https://github.com/sponsors/mistqkw"
-    const val KO_FI = "https://ko-fi.com/mistqkw"
 }
 
 @Composable
@@ -422,12 +418,6 @@ fun AboutScreen(nav: Nav) {
                 SettingsRow("cl0udly on the web", subtitle = "almost-apps.vercel.app", icon = Ic.Globe, onClick = { open(Links.SITE) })
                 SettingsRow("Made by almost", subtitle = "Other apps from the same hands", icon = Ic.Cloud, onClick = { open(Links.ALMOST) })
                 if (Links.TELEGRAM.isNotBlank()) SettingsRow("Telegram channel", subtitle = "almost_offi: news and test builds", icon = Ic.Chat, onClick = { open(Links.TELEGRAM) })
-                if (Links.SPONSOR.isNotBlank()) SettingsRow("Sponsor", subtitle = "AIWorldXD on Telegram", icon = Ic.Sparkle, onClick = { open(Links.SPONSOR) })
-            }
-            Spacer(Modifier.height(16.dp))
-            SettingsGroup {
-                SettingsRow("Support cl0udly", subtitle = "GitHub Sponsors, monthly or once", icon = Ic.GitHub, onClick = { open(Links.GITHUB_SPONSORS) })
-                SettingsRow("Buy me a coffee", subtitle = "Ko-fi, card or PayPal", icon = Ic.External, onClick = { open(Links.KO_FI) })
             }
             Spacer(Modifier.height(16.dp))
             SettingsGroup {
