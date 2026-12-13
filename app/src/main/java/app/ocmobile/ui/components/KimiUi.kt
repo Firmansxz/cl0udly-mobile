@@ -352,7 +352,6 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                                 featured.forEach { (pid, m) ->
                                     ModelCard(pid, m, !prefs.megaArmed && prefs.providerId == pid && prefs.modelId == m.id, pinned = false, logo = logos, onLong = { togglePin(pid, m) }) { pickModel(pid, m); onDismiss() }
                                 }
-                                if (pinned.isEmpty() && featured.isNotEmpty()) Txt("Hold a model to pin it here", Modifier.padding(start = 28.dp, end = 28.dp, top = 2.dp, bottom = 6.dp), size = 13.sp, color = c.textDim)
                                 // saved setups: one tap switches model, agent and permission mode together
                                 app.ocmobile.data.Profiles.all().takeIf { it.isNotEmpty() }?.let { list ->
                                     KimiDivider()
@@ -420,23 +419,10 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
 @Composable
 private fun PanelLabel(text: String) = Txt(text, Modifier.padding(start = 28.dp, end = 28.dp, top = 10.dp, bottom = 2.dp), size = 13.sp, color = Oc.c.textDim)
 
-/** How much a model costs at a glance: Free, or $ to $$$$ by its price for a million input tokens. */
-private fun priceTier(m: ModelInfo): String? {
-    if (m.id.contains("free") || m.name.contains("Free", true)) return "Free"
-    val input = (m.cost?.get("input") as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull() ?: return null
-    val output = (m.cost?.get("output") as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull() ?: 0.0
-    return when {
-        input == 0.0 && output == 0.0 -> "Free"
-        input < 0.5 -> "$"
-        input < 3 -> "$$"
-        input < 10 -> "$$$"
-        else -> "$$$$"
-    }
-}
-
 /**
- * A model in the panel: the provider's mark, the name, what it can do under it, and its price on the right. The one in
- * use sits on a soft tile with the moon; pinned ones carry a small pin. A long press pins or unpins it.
+ * A model in the panel: just its name (and the provider's mark when there are several providers). Specs and prices
+ * here only made people stop and read; the one in use sits on a soft tile with the moon, pinned ones carry a small pin.
+ * A long press pins or unpins it.
  */
 @Composable
 internal fun ModelCard(pid: String, m: ModelInfo, selected: Boolean, pinned: Boolean, logo: Boolean = true, onLong: () -> Unit, onClick: () -> Unit) {
@@ -444,7 +430,7 @@ internal fun ModelCard(pid: String, m: ModelInfo, selected: Boolean, pinned: Boo
     val bg by androidx.compose.animation.animateColorAsState(if (selected) c.text.copy(alpha = 0.06f) else Color.Transparent, tween(Mo.SMALL, easing = Mo.Out), label = "card")
     Row(
         Modifier.padding(horizontal = 12.dp, vertical = 2.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(bg)
-            .tap(scale = 0.98f, onLongClick = onLong, onClick = onClick).padding(start = if (logo) 14.dp else 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+            .tap(scale = 0.98f, onLongClick = onLong, onClick = onClick).padding(start = if (logo) 14.dp else 16.dp, end = 16.dp, top = 15.dp, bottom = 15.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (logo) {
@@ -454,18 +440,10 @@ internal fun ModelCard(pid: String, m: ModelInfo, selected: Boolean, pinned: Boo
         }
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Txt(m.name.ifBlank { m.id }, Modifier.weight(1f, fill = false), size = 18.sp, weight = FontWeight.Medium, maxLines = 1)
+                Txt(m.name.ifBlank { m.id }, Modifier.weight(1f, fill = false), size = 19.sp, weight = FontWeight.Medium, maxLines = 1)
                 if (pinned) { Spacer(Modifier.width(8.dp)); Ico(Ic.Pin, tint = c.textDim, size = 14.dp) }
             }
-            // one quiet line: the context, then small marks for thinking and for pictures (the price on the right says Free)
-            Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                m.limit?.context?.takeIf { it > 0 }?.let { Txt(if (it >= 1_000_000) "${it / 1_000_000}M context" else "${it / 1000}k context", size = 14.sp, color = c.textDim, maxLines = 1); Spacer(Modifier.width(10.dp)) }
-                // drawn straight, past the winter icon swap: a snowflake here read as the selected mark
-                if (m.reasoning) { androidx.compose.foundation.Image(Ic.Sparkle, app.ocmobile.data.I18n.t("thinks before answering"), Modifier.size(15.dp), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(c.textDim)); Spacer(Modifier.width(8.dp)) }
-                if (m.supportsImages) Ico(Ic.Eye, tint = c.textDim, size = 15.dp, contentDescription = app.ocmobile.data.I18n.t("sees images"))
-            }
         }
-        priceTier(m)?.let { Spacer(Modifier.width(12.dp)); Txt(it, size = 14.sp, color = c.textDim, family = Oc.mono, maxLines = 1, raw = it != "Free") }
         if (selected) { Spacer(Modifier.width(12.dp)); if (Winter.flake) Flake(Modifier.size(24.dp)) else Moon(Modifier.size(24.dp)) }
     }
 }
@@ -480,13 +458,6 @@ private fun KimiBackRow(title: String, onBack: () -> Unit) {
         Txt(title, size = 19.sp, weight = FontWeight.SemiBold, maxLines = 1)
     }
 }
-
-private fun describe(m: ModelInfo): String = buildList {
-    if (m.id.contains("free") || m.name.contains("Free", true)) add("Free")
-    m.limit?.context?.takeIf { it > 0 }?.let { add(if (it >= 1_000_000) "${it / 1_000_000}M context" else "${it / 1000}k context") }
-    if (m.reasoning) add("thinks before answering")
-    if (m.supportsImages) add("sees images")
-}.joinToString(", ").replaceFirstChar { it.uppercase() }
 
 @Composable
 private fun KimiPanelRow(title: String, sub: String?, selected: Boolean, onClick: () -> Unit) {
