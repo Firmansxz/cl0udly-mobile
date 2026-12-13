@@ -72,6 +72,7 @@ import app.ocmobile.api.ModelInfo
 import app.ocmobile.ui.Nav
 import app.ocmobile.ui.Route
 import app.ocmobile.ui.theme.Ic
+import app.ocmobile.ui.theme.Mo
 import app.ocmobile.ui.theme.Oc
 import kotlinx.coroutines.launch
 
@@ -251,14 +252,25 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
     }
     val enter = remember { Animatable(0f) }
     LaunchedEffect(Unit) { enter.animateTo(1f, tween(220, easing = FastOutSlowInEasing)) }
-    val featured = remember(providers, prefs.recentModels, prefs.providerId, prefs.modelId) {
+    var pinRev by remember { mutableStateOf(0) }
+    fun model(k: String) = Graph.catalog.model(k.substringBefore('/'), k.substringAfter('/'))?.let { k.substringBefore('/') to it }
+    // pinned ones on top, in the order pinned; then the three most recent that aren't pinned
+    val pinned = remember(providers, pinRev) { prefs.pinnedModels.split(',').filter { it.contains('/') }.mapNotNull(::model) }
+    val featured = remember(providers, prefs.recentModels, prefs.providerId, prefs.modelId, pinRev) {
         val out = LinkedHashMap<String, Pair<String, ModelInfo>>()
-        fun add(pid: String, m: ModelInfo?) { if (m != null) out.putIfAbsent("$pid/${m.id}", pid to m) }
+        fun add(pid: String, m: ModelInfo?) { if (m != null && !prefs.modelPinned(pid, m.id)) out.putIfAbsent("$pid/${m.id}", pid to m) }
         // the order of the recent list, not "selected first": the picked model stays where it was
-        prefs.recentModels.split(',').filter { it.contains('/') }.forEach { k -> add(k.substringBefore('/'), Graph.catalog.model(k.substringBefore('/'), k.substringAfter('/'))) }
+        prefs.recentModels.split(',').filter { it.contains('/') }.forEach { k -> model(k)?.let { (pid, m) -> add(pid, m) } }
         add(prefs.providerId, Graph.catalog.model(prefs.providerId, prefs.modelId))
         providers.firstOrNull { it.id == prefs.providerId }?.models?.values?.sortedByDescending { it.release_date ?: "" }?.forEach { add(prefs.providerId, it) }
         out.values.take(3).toList()
+    }
+    val haptic = rememberHaptic()
+    // a long press pins a model to the top of the panel, or lets it go
+    fun togglePin(pid: String, m: ModelInfo) {
+        val pin = !prefs.modelPinned(pid, m.id)
+        prefs.setModelPinned(pid, m.id, pin); pinRev++; haptic()
+        Graph.chats.toasts.tryEmit(app.ocmobile.data.I18n.t(if (pin) "Pinned to the top" else "Unpinned"))
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         // a stray touch must not throw the panel away: taps outside count only after it has been open a moment,
@@ -317,7 +329,7 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                                             item(key = "h-${p.id}") { ProviderHeader(p.id, p.name.ifBlank { p.id }, Modifier.padding(start = 12.dp)) }
                                             items(ms.size, key = { p.id + "/" + ms[it].id }) { k ->
                                                 val m = ms[k]
-                                                KimiPanelRow(m.name.ifBlank { m.id }, describe(m), prefs.providerId == p.id && prefs.modelId == m.id) { pickModel(p.id, m); onDismiss() }
+                                                ModelCard(p.id, m, prefs.providerId == p.id && prefs.modelId == m.id, prefs.modelPinned(p.id, m.id), logo = false, onLong = { togglePin(p.id, m) }) { pickModel(p.id, m); onDismiss() }
                                             }
                                         }
                                     }
@@ -327,14 +339,17 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                             else -> Box {
                             val dim by androidx.compose.animation.core.animateFloatAsState(if (drop != null) 0.35f else 1f, tween(160), label = "dim")
                             Column(Modifier.heightIn(max = 600.dp).graphicsLayer { alpha = dim }.verticalScroll(rememberScrollState())) {
-                                if (featured.isEmpty()) Txt("No connected providers yet.", Modifier.padding(24.dp), color = c.textDim)
-                                featured.forEach { (pid, m) ->
-                                    val sel = !prefs.megaArmed && prefs.providerId == pid && prefs.modelId == m.id
-                                    KimiPanelRow(m.name.ifBlank { m.id }, describe(m), sel) {
-                                        pickModel(pid, m)
-                                        onDismiss()
-                                    }
+                                if (featured.isEmpty() && pinned.isEmpty()) Txt("No connected providers yet.", Modifier.padding(24.dp), color = c.textDim)
+                                // two quiet groups when something is pinned: yours on top, then what you used lately
+                                if (pinned.isNotEmpty()) PanelLabel("Pinned")
+                                pinned.forEach { (pid, m) ->
+                                    ModelCard(pid, m, !prefs.megaArmed && prefs.providerId == pid && prefs.modelId == m.id, pinned = true, onLong = { togglePin(pid, m) }) { pickModel(pid, m); onDismiss() }
                                 }
+                                if (pinned.isNotEmpty() && featured.isNotEmpty()) PanelLabel("Recent")
+                                featured.forEach { (pid, m) ->
+                                    ModelCard(pid, m, !prefs.megaArmed && prefs.providerId == pid && prefs.modelId == m.id, pinned = false, onLong = { togglePin(pid, m) }) { pickModel(pid, m); onDismiss() }
+                                }
+                                if (pinned.isEmpty() && featured.isNotEmpty()) Txt("Hold a model to pin it here", Modifier.padding(start = 28.dp, end = 28.dp, top = 2.dp, bottom = 6.dp), size = 13.sp, color = c.textDim)
                                 // saved setups: one tap switches model, agent and permission mode together
                                 app.ocmobile.data.Profiles.all().takeIf { it.isNotEmpty() }?.let { list ->
                                     KimiDivider()
@@ -395,6 +410,54 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                 }
             }
         }
+    }
+}
+
+/** A quiet group label inside the panel: "Pinned", "Recent". */
+@Composable
+private fun PanelLabel(text: String) = Txt(text, Modifier.padding(start = 28.dp, end = 28.dp, top = 10.dp, bottom = 2.dp), size = 13.sp, color = Oc.c.textDim)
+
+/** How much a model costs at a glance: Free, or $ to $$$$ by its price for a million input tokens. */
+private fun priceTier(m: ModelInfo): String? {
+    if (m.id.contains("free") || m.name.contains("Free", true)) return "Free"
+    val input = (m.cost?.get("input") as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull() ?: return null
+    val output = (m.cost?.get("output") as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull() ?: 0.0
+    return when {
+        input == 0.0 && output == 0.0 -> "Free"
+        input < 0.5 -> "$"
+        input < 3 -> "$$"
+        input < 10 -> "$$$"
+        else -> "$$$$"
+    }
+}
+
+/**
+ * A model in the panel: the provider's mark, the name, what it can do under it, and its price on the right. The one in
+ * use sits on a soft tile with the moon; pinned ones carry a small pin. A long press pins or unpins it.
+ */
+@Composable
+internal fun ModelCard(pid: String, m: ModelInfo, selected: Boolean, pinned: Boolean, logo: Boolean = true, onLong: () -> Unit, onClick: () -> Unit) {
+    val c = Oc.c
+    val bg by androidx.compose.animation.animateColorAsState(if (selected) c.text.copy(alpha = 0.06f) else Color.Transparent, tween(Mo.SMALL, easing = Mo.Out), label = "card")
+    Row(
+        Modifier.padding(horizontal = 12.dp, vertical = 2.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(bg)
+            .tap(scale = 0.98f, onLongClick = onLong, onClick = onClick).padding(start = if (logo) 14.dp else 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (logo) {
+            val name = Graph.catalog.provider(pid)?.name?.ifBlank { null } ?: pid
+            Monogram(pid, name, 38.dp)
+            Spacer(Modifier.width(14.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Txt(m.name.ifBlank { m.id }, Modifier.weight(1f, fill = false), size = 18.sp, weight = FontWeight.Medium, maxLines = 1)
+                if (pinned) { Spacer(Modifier.width(8.dp)); Ico(Ic.Pin, tint = c.textDim, size = 14.dp) }
+            }
+            describe(m).takeIf { it.isNotBlank() }?.let { Txt(it, Modifier.padding(top = 3.dp), size = 14.sp, color = c.textDim, lineHeight = 19.sp, maxLines = 2) }
+        }
+        priceTier(m)?.let { Spacer(Modifier.width(12.dp)); Txt(it, size = 14.sp, color = c.textDim, family = Oc.mono, maxLines = 1, raw = it != "Free") }
+        if (selected) { Spacer(Modifier.width(12.dp)); if (Winter.flake) Flake(Modifier.size(24.dp)) else Moon(Modifier.size(24.dp)) }
     }
 }
 

@@ -108,6 +108,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val DRAWER_WIDTH = 0.94f
+/** The permanent chat list on a tablet or a phone on its side. */
+private val SIDE_WIDTH = 320.dp
 private const val DRAWER_SHRINK = 0.08f
 private const val DRAWER_CORNER = 28f
 
@@ -258,7 +260,15 @@ private fun Shell(rt: RuntimeState) {
             Graph.chats.openRequest.value = null
         }
     }
-    val open = { scope.launch { drawer.open() }; Unit }
+    // tablets and phones on their side (issue #27): the chat list stays on the left beside the open chat, the menu
+    // button hides and shows it; on a phone held upright the side menu slides out over the screen as before
+    val cfg = androidx.compose.ui.platform.LocalConfiguration.current
+    val wide = cfg.screenWidthDp >= 840 || (cfg.screenWidthDp >= 600 && cfg.screenWidthDp > cfg.screenHeightDp)
+    var sideOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(true) }
+    val wideNow by androidx.compose.runtime.rememberUpdatedState(wide)
+    val open = remember { { if (wideNow) sideOpen = !sideOpen else scope.launch { drawer.open() }; Unit } }
+    // turned upright again with the menu out: it doesn't stay hanging over the screen
+    LaunchedEffect(wide) { if (wide && drawer.isOpen) drawer.close() }
 
     // How far the drawer is out, 0..1: the screen behind follows it to the right and shrinks a little.
     var screenW by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
@@ -295,13 +305,27 @@ private fun Shell(rt: RuntimeState) {
         if (drawer.isOpen) scope.launch { drawer.close() } else nav.pop()
     }
 
+    androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
+    // the permanent list: the same side menu, standing beside the screen; picking a chat leaves it where it is
+    androidx.compose.animation.AnimatedVisibility(
+        wide && sideOpen,
+        enter = androidx.compose.animation.expandHorizontally(tween(Mo.MEDIUM, easing = Mo.Out)) + fadeIn(tween(Mo.SMALL, easing = Mo.Out)),
+        exit = androidx.compose.animation.shrinkHorizontally(tween(Mo.MEDIUM, easing = Mo.Out)) + fadeOut(tween(Mo.TAP, easing = Mo.Out)),
+    ) {
+        Row(Modifier.fillMaxHeight()) {
+            Box(Modifier.width(SIDE_WIDTH).fillMaxHeight().background(c.bg)) { DrawerContent(nav, shown = true) { } }
+            Box(Modifier.width(1.dp).fillMaxHeight().background(c.border))
+        }
+    }
+    // the same place in the tree in both layouts, so turning the tablet keeps the open chat and everything in it
+    Box(Modifier.weight(1f).fillMaxHeight()) {
     ModalNavigationDrawer(
         drawerState = drawer,
         // the swipe opens the drawer only on the home screen and in a chat (elsewhere it would fight with
         // scrolling, pages and back); while a finger is on the mascot it doesn't either: it's being petted and pulled
-        gesturesEnabled = drawer.isOpen || (drawerSwipe(nav.current) && !app.ocmobile.ui.components.MascotGrab.held),
+        gesturesEnabled = !wide && (drawer.isOpen || (drawerSwipe(nav.current) && !app.ocmobile.ui.components.MascotGrab.held)),
         drawerContent = {
-            ModalDrawerSheet(drawerContainerColor = c.bg, drawerShape = RectangleShape, windowInsets = WindowInsets(0), modifier = Modifier.fillMaxWidth(DRAWER_WIDTH)) {
+            if (!wide) ModalDrawerSheet(drawerContainerColor = c.bg, drawerShape = RectangleShape, windowInsets = WindowInsets(0), modifier = Modifier.fillMaxWidth(DRAWER_WIDTH)) {
                 DrawerContent(nav, shown = drawer.targetValue == DrawerValue.Open) { scope.launch { drawer.close() } }
             }
         },
@@ -420,6 +444,8 @@ private fun Shell(rt: RuntimeState) {
           ) { app.ocmobile.ui.components.TabBar(nav) }
           }
         }
+    }
+    }
     }
     ConnectPrompt(nav)
     app.ocmobile.ui.components.HelperHost()

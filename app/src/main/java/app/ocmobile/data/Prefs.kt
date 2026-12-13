@@ -112,6 +112,13 @@ class Prefs(ctx: Context) {
     var activeInstructions by str("active_instructions", "")  // id of the set in use
     var instructionsOn by bool("instructions_on", true)
     var instructionsReplacePersona by bool("instructions_replace_persona", false)
+    /** Models pinned to the top of the model panel by a long press, provider/model, in the order pinned. */
+    var pinnedModels by str("pinned_models", "")
+    fun modelPinned(provider: String, model: String) = "$provider/$model" in pinnedModels.split(',')
+    fun setModelPinned(provider: String, model: String, pin: Boolean) {
+        val l = pinnedModels.split(',').filter { it.isNotBlank() && it != "$provider/$model" }
+        pinnedModels = (if (pin) l + "$provider/$model" else l).joinToString(",")
+    }
     var recentModels by str("recent_models", "")      // provider/model, comma-separated, most recent first
     /** The interface: only cl0udly's own looks stay; one borrowed from another app reads as cl0udly. */
     var edition: String
