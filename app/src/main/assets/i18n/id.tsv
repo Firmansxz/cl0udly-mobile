@@ -2092,3 +2092,18 @@ Use no set	Tanpa set
 Delete this set?	Hapus set ini?
 Its text is gone for good.	Teksnya akan hilang selamanya.
 Added to the model menu	Ditambahkan ke menu model
+cl0udly takes	cl0udly memakai
+Freed	Dikosongkan
+Not now	Nanti saja
+Most of it can go without touching your chats, projects or settings:	Sebagian besar bisa dihapus tanpa menyentuh obrolan, proyek, atau pengaturan Anda:
+Download caches	Cache unduhan
+past edits can't be undone after	perubahan lama tidak bisa diurungkan setelahnya
+Settings, OpenCode, Local server, Space used shows it any time.	Pengaturan, OpenCode, Server lokal, Ruang terpakai menampilkannya kapan saja.
+Freeing deletes the previous OpenCode (it also goes by itself three days after an update), downloaded packages and download caches. Chats, projects and settings stay.	Mengosongkan menghapus OpenCode sebelumnya (juga terhapus sendiri tiga hari setelah pembaruan), paket unduhan, dan cache unduhan. Obrolan, proyek, dan pengaturan tetap ada.
+Paste a prompt or write your own. For example: answer briefly, in Russian, explain code step by step	Tempel prompt atau tulis sendiri. Misalnya: jawab singkat, dalam bahasa Indonesia, jelaskan kode langkah demi langkah
+characters	karakter
+tokens with every message	token di setiap pesan
+Add from file	Tambah dari file
+Copy set	Salin set
+Share as .md	Bagikan sebagai .md
+Import .md or .txt	Impor .md atau .txt

@@ -2092,3 +2092,18 @@ Use no set	Без набора
 Delete this set?	Удалить этот набор?
 Its text is gone for good.	Его текст пропадёт насовсем.
 Added to the model menu	Добавлено в меню моделей
+cl0udly takes	cl0udly занимает
+Freed	Освобождено
+Not now	Не сейчас
+Most of it can go without touching your chats, projects or settings:	Большую часть можно убрать, не трогая чаты, проекты и настройки:
+Download caches	Кэши загрузок
+past edits can't be undone after	старые правки потом не отменить
+Settings, OpenCode, Local server, Space used shows it any time.	В любой момент это видно в Настройках, OpenCode, Локальный сервер, Место.
+Freeing deletes the previous OpenCode (it also goes by itself three days after an update), downloaded packages and download caches. Chats, projects and settings stay.	Очистка удаляет прошлую версию OpenCode (она и сама уходит через три дня после обновления), скачанные пакеты и кэши загрузок. Чаты, проекты и настройки остаются.
+Paste a prompt or write your own. For example: answer briefly, in Russian, explain code step by step	Вставь промпт или напиши свой. Например: отвечай коротко, по-русски, код объясняй по шагам
+characters	символов
+tokens with every message	токенов с каждым сообщением
+Add from file	Добавить из файла
+Copy set	Копия набора
+Share as .md	Поделиться как .md
+Import .md or .txt	Импорт .md или .txt
