@@ -272,7 +272,8 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
         prefs.setModelPinned(pid, m.id, pin); pinRev++; haptic()
         Graph.chats.toasts.tryEmit(app.ocmobile.data.I18n.t(if (pin) "Pinned to the top" else "Unpinned"))
     }
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    // the back gesture goes up a level inside the panel (a choice, a page) before it closes the panel
+    Dialog(onDismissRequest = { when { drop != null -> drop = null; page != "main" -> page = "main"; else -> onDismiss() } }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         // a stray touch must not throw the panel away: taps outside count only after it has been open a moment,
         // and with a choice open below they close that choice first
         val openedAt = remember { System.currentTimeMillis() }
@@ -341,13 +342,15 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                             Column(Modifier.heightIn(max = 600.dp).graphicsLayer { alpha = dim }.verticalScroll(rememberScrollState())) {
                                 if (featured.isEmpty() && pinned.isEmpty()) Txt("No connected providers yet.", Modifier.padding(24.dp), color = c.textDim)
                                 // two quiet groups when something is pinned: yours on top, then what you used lately
+                                // the providers' marks only tell models apart when there is more than one provider
+                                val logos = (pinned + featured).map { it.first }.distinct().size > 1
                                 if (pinned.isNotEmpty()) PanelLabel("Pinned")
                                 pinned.forEach { (pid, m) ->
-                                    ModelCard(pid, m, !prefs.megaArmed && prefs.providerId == pid && prefs.modelId == m.id, pinned = true, onLong = { togglePin(pid, m) }) { pickModel(pid, m); onDismiss() }
+                                    ModelCard(pid, m, !prefs.megaArmed && prefs.providerId == pid && prefs.modelId == m.id, pinned = true, logo = logos, onLong = { togglePin(pid, m) }) { pickModel(pid, m); onDismiss() }
                                 }
                                 if (pinned.isNotEmpty() && featured.isNotEmpty()) PanelLabel("Recent")
                                 featured.forEach { (pid, m) ->
-                                    ModelCard(pid, m, !prefs.megaArmed && prefs.providerId == pid && prefs.modelId == m.id, pinned = false, onLong = { togglePin(pid, m) }) { pickModel(pid, m); onDismiss() }
+                                    ModelCard(pid, m, !prefs.megaArmed && prefs.providerId == pid && prefs.modelId == m.id, pinned = false, logo = logos, onLong = { togglePin(pid, m) }) { pickModel(pid, m); onDismiss() }
                                 }
                                 if (pinned.isEmpty() && featured.isNotEmpty()) Txt("Hold a model to pin it here", Modifier.padding(start = 28.dp, end = 28.dp, top = 2.dp, bottom = 6.dp), size = 13.sp, color = c.textDim)
                                 // saved setups: one tap switches model, agent and permission mode together
@@ -454,7 +457,13 @@ internal fun ModelCard(pid: String, m: ModelInfo, selected: Boolean, pinned: Boo
                 Txt(m.name.ifBlank { m.id }, Modifier.weight(1f, fill = false), size = 18.sp, weight = FontWeight.Medium, maxLines = 1)
                 if (pinned) { Spacer(Modifier.width(8.dp)); Ico(Ic.Pin, tint = c.textDim, size = 14.dp) }
             }
-            describe(m).takeIf { it.isNotBlank() }?.let { Txt(it, Modifier.padding(top = 3.dp), size = 14.sp, color = c.textDim, lineHeight = 19.sp, maxLines = 2) }
+            // one quiet line: the context, then small marks for thinking and for pictures (the price on the right says Free)
+            Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                m.limit?.context?.takeIf { it > 0 }?.let { Txt(if (it >= 1_000_000) "${it / 1_000_000}M context" else "${it / 1000}k context", size = 14.sp, color = c.textDim, maxLines = 1); Spacer(Modifier.width(10.dp)) }
+                // drawn straight, past the winter icon swap: a snowflake here read as the selected mark
+                if (m.reasoning) { androidx.compose.foundation.Image(Ic.Sparkle, app.ocmobile.data.I18n.t("thinks before answering"), Modifier.size(15.dp), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(c.textDim)); Spacer(Modifier.width(8.dp)) }
+                if (m.supportsImages) Ico(Ic.Eye, tint = c.textDim, size = 15.dp, contentDescription = app.ocmobile.data.I18n.t("sees images"))
+            }
         }
         priceTier(m)?.let { Spacer(Modifier.width(12.dp)); Txt(it, size = 14.sp, color = c.textDim, family = Oc.mono, maxLines = 1, raw = it != "Free") }
         if (selected) { Spacer(Modifier.width(12.dp)); if (Winter.flake) Flake(Modifier.size(24.dp)) else Moon(Modifier.size(24.dp)) }
