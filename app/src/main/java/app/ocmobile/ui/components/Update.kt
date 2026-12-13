@@ -197,6 +197,13 @@ private fun WhatsNewHost() {
 /** What each version brought, said simply. The newest goes on top; add a line per feature when it lands. */
 object WhatsNew {
     val notes: Map<String, List<String>> = mapOf(
+        "0.0.3 beta-5" to listOf(
+            "A simpler model picker: just the names. Hold one to pin it to the top",
+            "On tablets and in landscape the chat list stays beside the chat",
+            "Your own instructions in sets you can switch, import and share",
+            "Signing in with the new OpenCode keys works again",
+            "Indonesian",
+        ),
         "0.0.3 beta-2" to listOf(
             "Pages and pictures in Artifacts run right away, the code and more are in ⋮",
             "Providers show their own icons: Claude, OpenAI, Gemini, Ollama and others",
