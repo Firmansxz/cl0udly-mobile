@@ -674,6 +674,7 @@ fun ModelSheet(start: String = "main", onTeam: (() -> Unit)? = null, onDismiss: 
     val c = Oc.c
     val prefs = Graph.prefs
     val providers by Graph.catalog.providers.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(Unit) { Graph.catalog.askWhileEmpty() }
     // opened with nothing in it: ask the server once more instead of saying there are no providers
     androidx.compose.runtime.LaunchedEffect(Unit) { if (Graph.catalog.providers.value.none { it.models.isNotEmpty() }) runCatching { Graph.catalog.refresh() } }
     var page by remember { mutableStateOf(start) }

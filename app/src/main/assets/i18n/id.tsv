@@ -2123,3 +2123,11 @@ A simpler model picker: just the names. Hold one to pin it to the top	Pemilih mo
 On tablets and in landscape the chat list stays beside the chat	Di tablet dan mode lanskap, daftar obrolan tetap di samping obrolan
 Your own instructions in sets you can switch, import and share	Instruksi Anda sendiri dalam set yang bisa diaktifkan, diimpor, dan dibagikan
 Signing in with the new OpenCode keys works again	Masuk dengan kunci OpenCode baru kembali berfungsi
+Couldn't save	Tidak dapat menyimpan
+Address (base URL). Empty uses the provider's own.	Alamat (base URL). Kosongkan untuk memakai alamat bawaan penyedia.
+New API key. Empty keeps the current one.	Kunci API baru. Kosongkan untuk tetap memakai yang sekarang.
+Change a provider's address or key in place: tap it in Providers	Ubah alamat atau kunci penyedia langsung: ketuk penyedia di Penyedia
+Old chats with big files open again instead of closing the app	Obrolan lama dengan file besar kembali terbuka, tidak lagi menutup aplikasi
+Disconnecting a provider is instant	Memutus penyedia kini instan
+The model menu fills in by itself once the server is up	Menu model terisi sendiri setelah server berjalan
+A slow phone's server is no longer restarted over and over	Server di ponsel lambat tidak lagi dimulai ulang terus-menerus

@@ -197,6 +197,13 @@ private fun WhatsNewHost() {
 /** What each version brought, said simply. The newest goes on top; add a line per feature when it lands. */
 object WhatsNew {
     val notes: Map<String, List<String>> = mapOf(
+        "0.0.3 beta-6" to listOf(
+            "Change a provider's address or key in place: tap it in Providers",
+            "Old chats with big files open again instead of closing the app",
+            "Disconnecting a provider is instant",
+            "The model menu fills in by itself once the server is up",
+            "A slow phone's server is no longer restarted over and over",
+        ),
         "0.0.3 beta-5" to listOf(
             "A simpler model picker: just the names. Hold one to pin it to the top",
             "On tablets and in landscape the chat list stays beside the chat",

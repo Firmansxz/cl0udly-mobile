@@ -225,7 +225,7 @@ class RuntimeController(
                     var bad = 0
                     while (isActive && p.isAlive) {
                         delay(15_000)
-                        val ok = runCatching { kotlinx.coroutines.withTimeout(10_000) { api.healthVersionOrThrow() } }.isSuccess
+                        val ok = runCatching { kotlinx.coroutines.withTimeout(12_000) { api.healthVersionOrThrow(patient = true) } }.isSuccess
                         bad = if (ok) 0 else bad + 1
                         if (bad >= 3) { logLine("Server stopped answering — restarting"); kill(p); break } // i18n-ignore
                     }
@@ -288,7 +288,7 @@ class RuntimeController(
             // a server deep in a reply can be slow to answer: give it time, and never cut a reply that is
             // still running (that ended it with "All fibers interrupted"); the minute watchdog still catches a real hang
             repeat(3) { i ->
-                if (runCatching { kotlinx.coroutines.withTimeout(12_000) { api.healthVersionOrThrow() } }.isSuccess) return@launch
+                if (runCatching { kotlinx.coroutines.withTimeout(12_000) { api.healthVersionOrThrow(patient = true) } }.isSuccess) return@launch
                 if (Graph.chats.statuses.value.isNotEmpty()) return@launch
                 if (i < 2) delay(2_000)
             }

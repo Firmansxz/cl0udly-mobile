@@ -215,6 +215,25 @@ object CustomProviders {
         }
     }
 
+    /** The address a provider was given in the config, null when it uses its own default one. */
+    suspend fun baseUrl(id: String): String? =
+        ((((Graph.api.config()["provider"] as? JsonObject)?.get(id) as? JsonObject)?.get("options") as? JsonObject)?.get("baseURL") as? JsonPrimitive)?.content
+
+    /**
+     * A connected provider's address and key changed in place, models kept: empty means leave it as it is. Your
+     * own servers keep the key in the config, built-in providers in OpenCode's sign-ins.
+     */
+    suspend fun edit(id: String, base: String, key: String) {
+        val custom = isCustom(id, runCatching { Graph.api.config() }.getOrNull())
+        if (base.isNotBlank() || custom && key.isNotBlank()) Graph.api.patchGlobalConfig(buildJsonObject {
+            putJsonObject("provider") { putJsonObject(id) { putJsonObject("options") {
+                if (base.isNotBlank()) put("baseURL", base.trim().trimEnd('/').let { if (it.startsWith("http")) it else "http://$it" })
+                if (custom && key.isNotBlank()) put("apiKey", key.trim())
+            } } }
+        })
+        if (!custom && key.isNotBlank()) Graph.api.setApiKey(id, key.trim())
+    }
+
     /** OpenCode merges config patches, so a provider can't be deleted from it: it is switched off instead. */
     suspend fun remove(id: String) {
         val off = (disabledList() + id).distinct()

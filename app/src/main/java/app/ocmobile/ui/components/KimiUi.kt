@@ -237,6 +237,7 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
     val c = Oc.c
     val prefs = Graph.prefs
     val providers by Graph.catalog.providers.collectAsState()
+    LaunchedEffect(Unit) { Graph.catalog.askWhileEmpty() }
     var page by remember { mutableStateOf("main") }
     // a short choice (reasoning level, mode) opens right in the panel as a sheet from below, like in Kimi
     var drop by remember { mutableStateOf<String?>(null) }

@@ -2123,3 +2123,11 @@ A simpler model picker: just the names. Hold one to pin it to the top	Проще
 On tablets and in landscape the chat list stays beside the chat	На планшете и в горизонтальном режиме список чатов всегда рядом с чатом
 Your own instructions in sets you can switch, import and share	Свои инструкции наборами: включайте, импортируйте и делитесь ими
 Signing in with the new OpenCode keys works again	Вход по новым ключам OpenCode снова работает
+Couldn't save	Не удалось сохранить
+Address (base URL). Empty uses the provider's own.	Адрес (base URL). Если пусто, используется адрес провайдера.
+New API key. Empty keeps the current one.	Новый ключ API. Если пусто, остаётся текущий.
+Change a provider's address or key in place: tap it in Providers	Адрес и ключ провайдера меняются на месте: нажмите на него в «Провайдерах»
+Old chats with big files open again instead of closing the app	Старые чаты с большими файлами снова открываются, а не закрывают приложение
+Disconnecting a provider is instant	Провайдер отключается сразу
+The model menu fills in by itself once the server is up	Список моделей заполняется сам, как только сервер запустится
+A slow phone's server is no longer restarted over and over	Сервер на медленном телефоне больше не перезапускается по кругу

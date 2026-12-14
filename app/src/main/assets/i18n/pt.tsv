@@ -2123,3 +2123,11 @@ A simpler model picker: just the names. Hold one to pin it to the top	Escolha de
 On tablets and in landscape the chat list stays beside the chat	Em tablets e na horizontal, a lista de chats fica ao lado do chat
 Your own instructions in sets you can switch, import and share	Suas instruções em conjuntos que você ativa, importa e compartilha
 Signing in with the new OpenCode keys works again	Entrar com as novas chaves do OpenCode voltou a funcionar
+Couldn't save	Não foi possível salvar
+Address (base URL). Empty uses the provider's own.	Endereço (base URL). Vazio usa o do próprio provedor.
+New API key. Empty keeps the current one.	Nova chave de API. Vazio mantém a atual.
+Change a provider's address or key in place: tap it in Providers	Mude o endereço ou a chave de um provedor ali mesmo: toque nele em Provedores
+Old chats with big files open again instead of closing the app	Conversas antigas com arquivos grandes abrem de novo em vez de fechar o app
+Disconnecting a provider is instant	Desconectar um provedor é instantâneo
+The model menu fills in by itself once the server is up	O menu de modelos se preenche sozinho quando o servidor sobe
+A slow phone's server is no longer restarted over and over	O servidor de um celular lento não reinicia mais sem parar

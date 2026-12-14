@@ -55,6 +55,20 @@ class Catalog(private val api: OpenCodeApi, private val prefs: Prefs, private va
         }
     }
 
+    /**
+     * While the model menu is open with nothing in it, asks the server every few seconds (#30): opened before the
+     * server was up, after the retries above had given up, it said "No connected providers yet" for good.
+     */
+    suspend fun askWhileEmpty() {
+        while (providers.value.none { it.models.isNotEmpty() }) {
+            runCatching { api.connectedProviders() }.getOrNull()?.let { r ->
+                val list = r.providers.sortedWith(compareBy({ rank(it.id) }, { it.name }))
+                if (list.any { it.models.isNotEmpty() }) { providers.value = list; defaults = r.default; loaded.value = true; ensureSelection() }
+            }
+            if (providers.value.none { it.models.isNotEmpty() }) kotlinx.coroutines.delay(2_500)
+        }
+    }
+
     private fun rank(id: String) = when (id) { "opencode-go" -> 0; "opencode" -> 1; "anthropic" -> 2; "openai" -> 3; else -> 5 }
 
     fun model(providerId: String, modelId: String): ModelInfo? =
