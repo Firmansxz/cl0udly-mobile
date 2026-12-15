@@ -107,6 +107,17 @@ import app.ocmobile.ui.theme.Oc
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/**
+ * The menu glides out in 260 ms and back in 220 ms with a soft stop, as in Claude. Material's own open() and
+ * close() take its fast spring: across the whole width that read as a jump, about two frames.
+ */
+@Suppress("DEPRECATION")
+private suspend fun androidx.compose.material3.DrawerState.slideOpen() =
+    animateTo(DrawerValue.Open, androidx.compose.animation.core.tween(260, easing = Mo.Out))
+@Suppress("DEPRECATION")
+private suspend fun androidx.compose.material3.DrawerState.slideClose() =
+    animateTo(DrawerValue.Closed, androidx.compose.animation.core.tween(220, easing = Mo.Out))
+
 private const val DRAWER_WIDTH = 0.94f
 /** The permanent chat list on a tablet or a phone on its side. */
 private val SIDE_WIDTH = 320.dp
@@ -238,23 +249,23 @@ private fun Shell(rt: RuntimeState) {
     LaunchedEffect(openReq) {
         openReq?.let { r ->
             when (r) {
-                "route:settings" -> { drawer.close(); nav.root(Route.Settings) }
-                "route:home" -> { drawer.close(); nav.root(Route.Home) }
-                "route:code" -> { drawer.close(); nav.root(Route.Code) }
-                "route:about" -> { drawer.close(); nav.root(Route.Settings); nav.push(Route.About) }
-                "route:server" -> { drawer.close(); nav.root(Route.Settings); nav.push(Route.Server) }
-                "route:memory" -> { drawer.close(); nav.root(Route.Memory) }
-                "route:drawer" -> drawer.open()
+                "route:settings" -> { drawer.slideClose(); nav.root(Route.Settings) }
+                "route:home" -> { drawer.slideClose(); nav.root(Route.Home) }
+                "route:code" -> { drawer.slideClose(); nav.root(Route.Code) }
+                "route:about" -> { drawer.slideClose(); nav.root(Route.Settings); nav.push(Route.About) }
+                "route:server" -> { drawer.slideClose(); nav.root(Route.Settings); nav.push(Route.Server) }
+                "route:memory" -> { drawer.slideClose(); nav.root(Route.Memory) }
+                "route:drawer" -> drawer.slideOpen()
                 "route:onboarding" -> Graph.prefs.onboarded = false
                 "route:onboarded" -> Graph.prefs.onboarded = true
-                "route:github" -> { drawer.close(); nav.root(Route.Settings); nav.push(Route.GitHub) }
-                "route:backup" -> { drawer.close(); nav.root(Route.Settings); nav.push(Route.Backup) }
-                "route:skills" -> { drawer.close(); nav.root(Route.Settings); nav.push(Route.Skills) }
-                "route:phone" -> { drawer.close(); nav.root(Route.Settings); nav.push(Route.PhoneTools) }
+                "route:github" -> { drawer.slideClose(); nav.root(Route.Settings); nav.push(Route.GitHub) }
+                "route:backup" -> { drawer.slideClose(); nav.root(Route.Settings); nav.push(Route.Backup) }
+                "route:skills" -> { drawer.slideClose(); nav.root(Route.Settings); nav.push(Route.Skills) }
+                "route:phone" -> { drawer.slideClose(); nav.root(Route.Settings); nav.push(Route.PhoneTools) }
                 "route:intro" -> app.ocmobile.ui.components.Intro.replay.intValue++
-                else -> if (r.startsWith("route:connect:")) { drawer.close(); nav.push(Route.Connect(r.removePrefix("route:connect:"))) }
-                    else if (r.startsWith("route:console:")) { drawer.close(); nav.push(Route.ConsoleLogin(r.removePrefix("route:console:"))) }
-                    else if (r.startsWith("route:preview:")) { drawer.close(); nav.push(Route.Preview(r.removePrefix("route:preview:"), (nav.current as? Route.Chat)?.id)) }
+                else -> if (r.startsWith("route:connect:")) { drawer.slideClose(); nav.push(Route.Connect(r.removePrefix("route:connect:"))) }
+                    else if (r.startsWith("route:console:")) { drawer.slideClose(); nav.push(Route.ConsoleLogin(r.removePrefix("route:console:"))) }
+                    else if (r.startsWith("route:preview:")) { drawer.slideClose(); nav.push(Route.Preview(r.removePrefix("route:preview:"), (nav.current as? Route.Chat)?.id)) }
                     else if (!r.startsWith("route:")) nav.openChat(r)
             }
             Graph.chats.openRequest.value = null
@@ -266,9 +277,9 @@ private fun Shell(rt: RuntimeState) {
     val wide = cfg.screenWidthDp >= 840 || (cfg.screenWidthDp >= 600 && cfg.screenWidthDp > cfg.screenHeightDp)
     var sideOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(true) }
     val wideNow by androidx.compose.runtime.rememberUpdatedState(wide)
-    val open = remember { { if (wideNow) sideOpen = !sideOpen else scope.launch { drawer.open() }; Unit } }
+    val open = remember { { if (wideNow) sideOpen = !sideOpen else scope.launch { drawer.slideOpen() }; Unit } }
     // turned upright again with the menu out: it doesn't stay hanging over the screen
-    LaunchedEffect(wide) { if (wide && drawer.isOpen) drawer.close() }
+    LaunchedEffect(wide) { if (wide && drawer.isOpen) drawer.slideClose() }
 
     // How far the drawer is out, 0..1: the screen behind follows it to the right and shrinks a little.
     var screenW by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
@@ -302,7 +313,7 @@ private fun Shell(rt: RuntimeState) {
     }
 
     BackHandler(drawer.isOpen || nav.stack.size > 1 || nav.current != Route.Home) {
-        if (drawer.isOpen) scope.launch { drawer.close() } else nav.pop()
+        if (drawer.isOpen) scope.launch { drawer.slideClose() } else nav.pop()
     }
 
     androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
@@ -326,7 +337,7 @@ private fun Shell(rt: RuntimeState) {
         gesturesEnabled = !wide && (drawer.isOpen || (drawerSwipe(nav.current) && !app.ocmobile.ui.components.MascotGrab.held)),
         drawerContent = {
             if (!wide) ModalDrawerSheet(drawerContainerColor = c.bg, drawerShape = RectangleShape, windowInsets = WindowInsets(0), modifier = Modifier.fillMaxWidth(DRAWER_WIDTH)) {
-                DrawerContent(nav, shown = drawer.targetValue == DrawerValue.Open) { scope.launch { drawer.close() } }
+                DrawerContent(nav, shown = drawer.targetValue == DrawerValue.Open) { scope.launch { drawer.slideClose() } }
             }
         },
     ) {

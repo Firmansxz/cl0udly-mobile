@@ -46,6 +46,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.composed
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.widthIn
@@ -87,6 +88,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -114,8 +116,14 @@ fun Txt(
         fontFamily = family ?: Oc.body, maxLines = maxLines,
         overflow = if (maxLines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis,
         textAlign = align, lineHeight = lineHeight,
+        // Inter's own "dynamic metrics": tighter the bigger it gets (-0.013em at 17, -0.022em at 32), which is
+        // what makes the Claude and ChatGPT apps read dense and calm instead of airy
+        letterSpacing = if (size.isSp && Oc.almost && (family == null || family == Oc.body)) interTracking(size.value).em else TextUnit.Unspecified,
     )
 }
+
+/** Inter's tracking for a size in sp, from its designers' formula a + b·e^(c·size). */
+fun interTracking(sp: Float): Float = (-0.0223f + 0.185f * kotlin.math.exp(-0.1745f * sp))
 
 /** Serif heading. */
 @Composable
@@ -176,6 +184,7 @@ fun TopBar(
     serif: Boolean = false,
 ) {
     if (Oc.look.id == "claude") return ClaudeTopBar(title, left, right)
+    if (Oc.almost && title != null) return LargeTitleBar(title, left, right)
     Box(Modifier.fillMaxWidth().statusBarsPadding().height(64.dp).padding(horizontal = 8.dp)) {
         if (title != null) when (Oc.look.id) {
             "kimi", "cloud" -> Txt(title, Modifier.align(Alignment.Center).padding(horizontal = 64.dp), size = 20.sp, weight = FontWeight.SemiBold, maxLines = 1)
@@ -216,6 +225,38 @@ private fun ClaudeTopBar(title: String?, left: @Composable (() -> Unit)?, right:
             drawRoundRect(c.border, size = sheet, cornerRadius = r, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
         })
     }
+}
+
+/**
+ * cl0udly, as in the Claude and ChatGPT apps: the round buttons in a row on top, the screen's name large on the
+ * left under them. It rises 6 dp into place as the screen opens.
+ */
+@Composable
+private fun LargeTitleBar(title: String, left: @Composable (() -> Unit)?, right: @Composable RowScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().statusBarsPadding()) {
+        Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalInTopBar provides true) {
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { left?.invoke() }
+                Row(verticalAlignment = Alignment.CenterVertically, content = right)
+            }
+        }
+        Txt(
+            title, Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 14.dp).riseIn(0),
+            size = 32.sp, weight = FontWeight.SemiBold, maxLines = 1,
+        )
+    }
+}
+
+/**
+ * Rises [dy] into place and fades in once, when it first shows; [index] staggers a column of them 30 ms apart
+ * (the first eight). Off when the phone asks for less motion.
+ */
+fun Modifier.riseIn(index: Int, dy: Dp = 10.dp): Modifier = composed {
+    if (!app.ocmobile.ui.theme.rememberMotionEnabled()) return@composed this
+    val a = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) { a.animateTo(1f, tween(220, delayMillis = 30 * index.coerceAtMost(8), easing = Mo.Out)) }
+    val px = with(androidx.compose.ui.platform.LocalDensity.current) { dy.toPx() }
+    graphicsLayer { alpha = a.value; translationY = (1f - a.value) * px }
 }
 
 /** Alternative Claude's header buttons: filled #2f2f2f circles. */
@@ -288,7 +329,7 @@ fun OcSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     val c = Oc.c
     val m = modifier.padding(start = 20.dp, top = 22.dp, bottom = 10.dp)
-    if (Oc.almost) Txt(text, modifier.padding(start = 24.dp, top = 28.dp, bottom = 10.dp), size = 15.sp, color = c.textDim, weight = FontWeight.Medium)
+    if (Oc.almost) Txt(text, modifier.padding(start = 24.dp, top = 26.dp, bottom = 8.dp), size = 14.sp, color = c.textDim, weight = FontWeight.Medium)
     else Txt(text, m, size = 15.sp, color = c.textDim)
 }
 
@@ -299,12 +340,13 @@ fun SettingsGroup(modifier: Modifier = Modifier, content: @Composable ColumnScop
     // gaps between rows are painted with the group background: that gives 1px lines without separate dividers
     val m = when {
         // cl0udly: a paper sheet with a 1px edge, rows split by 1px lines
-        Oc.almost -> modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.border).border(1.dp, c.border, RoundedCornerShape(20.dp))
+        // cl0udly: filled tiles split by thin gaps of the page colour, rounded only at the group's ends (Claude)
+        Oc.almost -> modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(c.bg)
         Oc.look.id == "chatgpt" -> modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(18.dp)).background(c.border)
         // the gaps between rows show the page colour, not the pictures drawn behind the page
         else -> modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(24.dp)).background(c.bg)
     }
-    val gap = if (Oc.almost || Oc.look.id == "chatgpt") 1.dp else 2.dp
+    val gap = if (Oc.almost) 3.dp else if (Oc.look.id == "chatgpt") 1.dp else 2.dp
     Column(m, verticalArrangement = Arrangement.spacedBy(gap), content = content)
 }
 
@@ -325,7 +367,7 @@ fun SettingsRow(
     val look = Oc.look.id
     val almost = Oc.almost
     val bg = modifier.fillMaxWidth().background(c.surface)
-    val pad = if (almost) Modifier.heightIn(min = 68.dp).padding(horizontal = 16.dp, vertical = 12.dp) else Modifier.padding(horizontal = 20.dp, vertical = 15.dp)
+    val pad = if (almost) Modifier.heightIn(min = 60.dp).padding(horizontal = 18.dp, vertical = 12.dp) else Modifier.padding(horizontal = 20.dp, vertical = 15.dp)
     Row(
         // the title, subtitle and a switch are read as one item
         bg.then(if (onClick != null) Modifier.tap(scale = if (almost) 0.985f else 1f, onClick = onClick) else Modifier).semantics(mergeDescendants = true) {}.then(pad),
@@ -333,24 +375,26 @@ fun SettingsRow(
     ) {
         if (leading != null) { leading(); Spacer(Modifier.width(16.dp)) }
         else if (icon != null) when {
-            // cl0udly: the icon in a ring with a 1px line, a big flat target like the side menu
-            almost -> {
-                Box(Modifier.size(42.dp).clip(CircleShape).border(1.dp, c.border, CircleShape), contentAlignment = Alignment.Center) { Ico(icon, tint = titleColor, size = 21.dp) }
-                Spacer(Modifier.width(16.dp))
-            }
+            // cl0udly: a plain line icon, as in Claude and ChatGPT
+            almost -> { Ico(icon, tint = titleColor, size = 22.dp); Spacer(Modifier.width(16.dp)) }
             circleIcon || look.kimiLike -> {
                 Box(Modifier.size(40.dp).clip(CircleShape).background(c.surfaceHigh), contentAlignment = Alignment.Center) { Ico(icon, tint = titleColor, size = 21.dp) }
                 Spacer(Modifier.width(16.dp))
             }
             else -> { Ico(icon, tint = titleColor, size = if (look == "chatgpt") 22.dp else 26.dp); Spacer(Modifier.width(18.dp)) }
         }
+        // cl0udly, as in Claude: a short value ("Off", "Build", "Pro") stands on the right of a one-line row;
+        // a longer one goes under the title on a single line
+        val shown = subtitle?.let { app.ocmobile.data.I18n.t(it) }
+        val asValue = almost && trailing == null && shown != null && shown.length <= 16
         Column(Modifier.weight(1f)) {
-            Txt(title, size = 17.sp, color = titleColor, weight = if (almost) FontWeight.Medium else null)
-            if (subtitle != null) Txt(subtitle, size = if (almost) 14.5.sp else 14.sp, color = c.textDim, modifier = Modifier.padding(top = 3.dp))
+            Txt(title, size = 17.sp, color = titleColor, maxLines = if (almost) 1 else Int.MAX_VALUE)
+            if (subtitle != null && !asValue) Txt(subtitle, size = 14.sp, color = c.textDim, modifier = Modifier.padding(top = 2.dp), maxLines = if (almost) 1 else Int.MAX_VALUE)
         }
+        if (asValue) { Spacer(Modifier.width(12.dp)); Txt(subtitle!!, size = 16.sp, color = c.textDim, maxLines = 1) }
         if (trailing != null) { Spacer(Modifier.width(12.dp)); trailing() }
         // in cl0udly every row that opens something says so with a chevron
-        if (chevron || (almost && onClick != null && trailing == null)) Ico(Ic.ChevronRight, tint = c.textDim, size = if (almost) 20.dp else 22.dp)
+        if (chevron && !almost) Ico(Ic.ChevronRight, tint = c.textDim, size = 22.dp)
     }
 }
 
