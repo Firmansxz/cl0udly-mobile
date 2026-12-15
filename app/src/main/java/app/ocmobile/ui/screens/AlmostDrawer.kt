@@ -127,7 +127,7 @@ fun AlmostDrawer(nav: Nav, shown: Boolean, close: () -> Unit) {
                         itemsIndexed(list, key = { _, it -> "r" + it.id }) { k, it -> Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) { ChatLine(it, statuses[it.id], nav, close, Modifier.rise(after + 1 + k, shown)) }}
                     }
                 } else {
-                    item { Label("Recents", Modifier.rise(after, shown)) }
+                    item { Label("Chats", Modifier.rise(after, shown)) }
                     itemsIndexed(recent, key = { _, it -> "r" + it.id }) { k, it -> Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) { ChatLine(it, statuses[it.id], nav, close, Modifier.rise(after + 1 + k, shown)) }}
                 }
                 // the list is cut (Settings → Side menu → Recent chats): the next ones open right here, like in Claude
@@ -146,25 +146,23 @@ fun AlmostDrawer(nav: Nav, shown: Boolean, close: () -> Unit) {
                 .padding(start = 16.dp, end = 16.dp, top = 40.dp, bottom = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // settings under the thumb, as in Claude: your photo in a circle opens them
-            Box(Modifier.size(56.dp).clip(CircleShape).background(c.surface).tap { go(Route.Settings) }, contentAlignment = Alignment.Center) {
-                Ico(Ic.Settings, tint = c.text, size = 23.dp, contentDescription = "Settings")
-            }
-            Spacer(Modifier.width(10.dp))
-            if (prefs.drawerSearch) {
-                Row(
-                    Modifier.weight(1f).height(56.dp).clip(CircleShape).background(c.surface)
-                        .tap(scale = 0.98f) { SearchHandoff.pending = true; go(Route.Recents) }.padding(horizontal = 18.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) { Ico(Ic.Search, tint = c.textDim, size = 21.dp); Spacer(Modifier.width(12.dp)); Txt("Search", size = 17.sp, color = c.textDim) }
-                Spacer(Modifier.width(10.dp))
-            } else Spacer(Modifier.weight(1f))
+            // as in ChatGPT: a new chat on the left under the thumb, search and settings together on the right
             Row(
-                Modifier.height(56.dp).clip(CircleShape).background(c.text).tap { go(Route.Home) }.padding(horizontal = 18.dp),
+                Modifier.height(56.dp).clip(CircleShape).background(c.text).tap { go(Route.Home) }.padding(start = 18.dp, end = 22.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Ico(Ic.Edit, tint = c.bg, size = 21.dp)
-                if (!prefs.drawerSearch) { Spacer(Modifier.width(10.dp)); Txt("New chat", size = 17.sp, color = c.bg, weight = FontWeight.Medium) }
+                Spacer(Modifier.width(10.dp))
+                Txt("New chat", size = 17.sp, color = c.bg, weight = FontWeight.Medium, maxLines = 1)
+            }
+            Spacer(Modifier.weight(1f))
+            Row(Modifier.height(56.dp).clip(CircleShape).background(c.surface), verticalAlignment = Alignment.CenterVertically) {
+                if (prefs.drawerSearch) Box(Modifier.size(56.dp).clip(CircleShape).tap { SearchHandoff.pending = true; go(Route.Recents) }, contentAlignment = Alignment.Center) {
+                    Ico(Ic.Search, tint = c.text, size = 23.dp, contentDescription = app.ocmobile.data.I18n.t("Search"))
+                }
+                Box(Modifier.size(56.dp).clip(CircleShape).tap { go(Route.Settings) }, contentAlignment = Alignment.Center) {
+                    Ico(Ic.Settings, tint = c.text, size = 23.dp, contentDescription = app.ocmobile.data.I18n.t("Settings"))
+                }
             }
         }
     }
@@ -202,13 +200,13 @@ private fun Line(label: String, icon: ImageVector, modifier: Modifier = Modifier
     val c = Oc.c
     Row(
         modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).tap(scale = 0.98f, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = if (Graph.prefs.drawerCompact) 10.dp else 13.dp),
+            .padding(horizontal = 12.dp, vertical = if (Graph.prefs.drawerCompact) 9.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // a plain line icon and the name, as in Claude and ChatGPT: no rings, no arrows
-        Ico(icon, tint = c.text, size = 22.dp)
-        Spacer(Modifier.width(16.dp))
-        Txt(label, Modifier.weight(1f), size = 17.sp)
+        // large, as in ChatGPT: the places of the app read as headings over the list of chats
+        Ico(icon, tint = c.text, size = 26.dp)
+        Spacer(Modifier.width(18.dp))
+        Txt(label, Modifier.weight(1f), size = 23.sp, weight = FontWeight.Medium, maxLines = 1)
     }
 }
 

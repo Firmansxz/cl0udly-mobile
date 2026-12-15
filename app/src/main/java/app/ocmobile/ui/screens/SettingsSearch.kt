@@ -71,6 +71,9 @@ private val spots = listOf(
     Spot("Connectors", "App", "mcp servers tools integrations коннекторы инструменты", Ic.Puzzle, Route.Connectors), // i18n-ignore
     Spot("OpenCode", "App", "server local ubuntu update version log restart storage space terminal сервер убунту обновление версия лог перезапуск место память терминал", Ic.Terminal, Route.OcSettings), // i18n-ignore
     Spot("Memory", "App", "remember facts память запомнить факты", Ic.Sparkle, Route.Memory), // i18n-ignore
+    Spot("Storage", "App", "space size gigabytes clean clear cache free memory disk место размер гигабайт очистить кэш освободить диск хранилище", Ic.Drive, Route.Storage), // i18n-ignore
+    Spot("Files", "OpenCode", "files explorer folders ubuntu browse файлы проводник папки", Ic.Folder, Route.Files("/root")), // i18n-ignore
+    Spot("Terminal", "OpenCode", "terminal shell command bash console терминал консоль команда", Ic.Terminal, Route.Terminal), // i18n-ignore
     Spot("Backup", "App", "export import restore save резервная копия экспорт импорт восстановить", Ic.Download, Route.Backup), // i18n-ignore
     Spot("Appearance", "Appearance", "theme dark light font size text winter snow look тема тёмная светлая шрифт размер зима снег вид оформление", Ic.Palette, Route.Appearance), // i18n-ignore
     Spot("Side menu", "Appearance", "drawer sidebar recents pinned боковое меню панель недавние закреплённые", Ic.Menu, Route.SideMenu), // i18n-ignore
@@ -152,7 +155,7 @@ private fun SettingsSearch(nav: Nav, close: () -> Unit) {
                                 textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = Oc.body), cursorBrush = SolidColor(c.text))
                         }
                     }
-                    Box(Modifier.padding(start = 4.dp).clip(CircleShape).tap { close() }.padding(12.dp)) { Ico(Ic.Close, tint = c.text, size = 22.dp, contentDescription = "Close") }
+                    Box(Modifier.padding(start = 4.dp).clip(CircleShape).tap { close() }.padding(12.dp)) { Ico(Ic.Close, tint = c.text, size = 22.dp, contentDescription = app.ocmobile.data.I18n.t("Close")) }
                 }
             }
         }

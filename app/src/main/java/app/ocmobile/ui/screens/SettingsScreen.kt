@@ -154,6 +154,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 SettingsRow("Phone tools", subtitle = if (prefs.phoneTools) "OpenCode can act on this phone" else "Off", icon = Ic.Phone, onClick = { nav.push(Route.PhoneTools) })
                 SettingsRow("Connectors", subtitle = "MCP servers", icon = Ic.Puzzle, onClick = { nav.push(Route.Connectors) })
                 SettingsRow("OpenCode", subtitle = serverText, icon = Ic.Terminal, onClick = { nav.push(Route.OcSettings) })
+                if (Graph.paths.localSupported && !Graph.devices.isRemote) SettingsRow("Storage", subtitle = "What takes space, and clearing it", icon = Ic.Drive, onClick = { nav.push(Route.Storage) })
                 // the language opens in its own small window: three choices, the current one ticked
                 var lang by remember { mutableStateOf(prefs.language) }
                 var langOpen by remember { mutableStateOf(false) }
@@ -430,6 +431,11 @@ fun OcSettingsScreen(nav: Nav) {
                     is RuntimeState.Starting -> "Starting…"; is RuntimeState.Crashed -> "Restarting…"; else -> "Stopped"
                 }, icon = Ic.Server, onClick = { nav.push(Route.Server) })
                 SettingsRow("Config (opencode.json)", icon = Ic.Code, onClick = { nav.push(Route.ConfigEditor) })
+                if (Graph.paths.localSupported && !Graph.devices.isRemote) {
+                    SettingsRow("Files", subtitle = "Everything in the local Ubuntu", icon = Ic.Folder, onClick = { nav.push(Route.Files("/root")) })
+                    SettingsRow("Terminal", subtitle = "Run commands in Ubuntu yourself", icon = Ic.Terminal, onClick = { nav.push(Route.Terminal) })
+                    SettingsRow("Storage", subtitle = "What takes space, and clearing it", icon = Ic.Drive, onClick = { nav.push(Route.Storage) })
+                }
                 SettingsRow("Backup & move", subtitle = "Everything in one file", icon = Ic.Archive, onClick = { nav.push(Route.Backup) })
             }
         }

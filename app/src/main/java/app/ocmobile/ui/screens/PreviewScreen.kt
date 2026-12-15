@@ -88,6 +88,11 @@ fun PreviewScreen(url: String, sessionId: String?, nav: Nav) {
         }.debounce(700).collect { web?.reload(); reloads++ }
     }
     BackHandler(canBack) { web?.goBack() }
+    // <input type=file> on the page: the system picker, as in Chrome (a game's "Choose ZIP" did nothing before)
+    var pickFor by remember { mutableStateOf<android.webkit.ValueCallback<Array<Uri>>?>(null) }
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        pickFor?.onReceiveValue(android.webkit.WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data)); pickFor = null
+    }
     DisposableEffect(Unit) { onDispose { web?.destroy() } }
 
     Column(Modifier.fillMaxSize().screenBackdrop("PreviewScreen1")) {
@@ -118,6 +123,14 @@ fun PreviewScreen(url: String, sessionId: String?, nav: Nav) {
                         isVerticalScrollBarEnabled = false
                         webChromeClient = object : android.webkit.WebChromeClient() {
                             override fun onProgressChanged(view: WebView, p: Int) { if (progress != p) progress = p }
+                            override fun onShowFileChooser(view: WebView, cb: android.webkit.ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+                                pickFor?.onReceiveValue(null); pickFor = cb
+                                return runCatching { picker.launch(params.createIntent()) }.isSuccess.also { if (!it) pickFor = null }
+                            }
+                        }
+                        // a file the page offers to download goes to the phone's browser, which saves it
+                        setDownloadListener { u, _, _, _, _ ->
+                            if (u.startsWith("http")) runCatching { cx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                         }
                         webViewClient = object : WebViewClient() {
                             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
@@ -127,12 +140,8 @@ fun PreviewScreen(url: String, sessionId: String?, nav: Nav) {
                                     runCatching { cx.startActivity(Intent(Intent.ACTION_VIEW, req.url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                                     return true
                                 }
-                                if (browsing) return false
-                                val h = req.url.host ?: return false
-                                if (h == "127.0.0.1" || h == "localhost") return false
-                                // other links go to the external browser, the preview stays on the project
-                                runCatching { cx.startActivity(Intent(Intent.ACTION_VIEW, req.url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                                return true
+                                // web links open right here like in a browser, back comes back to the project
+                                return false
                             }
                             override fun onPageStarted(view: WebView, u: String?, favicon: Bitmap?) { loading = true; progress = 0 }
                             override fun doUpdateVisitedHistory(view: WebView, u: String?, isReload: Boolean) { canBack = view.canGoBack(); canForward = view.canGoForward() }

@@ -14,6 +14,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -241,7 +242,9 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
 
     // going back: the edit or undo waiting for "yes" after the warning of what is lost
     var rewindAsk by remember { mutableStateOf<Pair<ChatMessage, Boolean>?>(null) }
-    fun startEdit(m: ChatMessage) { editing = m; state.attachments.clear(); state.text = userText(m) }
+    // files of the message being edited that were taken off with their ×
+    var dropped by remember { mutableStateOf(emptySet<String>()) }
+    fun startEdit(m: ChatMessage) { editing = m; dropped = emptySet(); state.attachments.clear(); state.text = userText(m) }
     fun beginEdit(m: ChatMessage) {
         // the last message: nothing after it to lose, edit right away
         if (app.ocmobile.data.Rewind.warning(app.ocmobile.data.Rewind.risk(chat.messages.toList(), m.id), editing = true).isEmpty()) startEdit(m)
@@ -500,6 +503,14 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                                     MenuItem("Files", Ic.File) { showFiles = true },
                                     MenuItem("Fork", Ic.Branch) { scope.launch { runCatching { Graph.api.forkSession(id, chat.directory, null) }.getOrNull()?.let { nav.openChat(it.id) } } },
                                     MenuItem("Compact context", Ic.Scroll) { scope.launch { runCatching { Graph.api.summarize(id, chat.directory, Graph.prefs.providerId, Graph.prefs.modelId) } } },
+                                    // asked for by people: save what matters now, before leaving the chat, not only when the agent decides to
+                                    if (!Graph.prefs.memoryEnabled || !Graph.prefs.memoryOn(id)) null else MenuItem("Save to memory", Ic.Sparkle) {
+                                        scope.launch { runCatching { hub.send(ctx, id, app.ocmobile.data.I18n.t("Update my memory from this conversation: save what is lasting and worth remembering about me and my projects, briefly. Don't save what is already there."), emptyList()) } }
+                                    },
+                                    if (Graph.devices.isRemote || !Graph.paths.localSupported) null else MenuItem("Restart server", Ic.Refresh) {
+                                        scope.launch { Graph.runtime.stopServer(); kotlinx.coroutines.delay(1200); Graph.runtime.startServer() }
+                                        hub.toasts.tryEmit("Restarting the server…")
+                                    },
                                     MenuItem("Archive", Ic.Archive) { scope.launch { runCatching { Graph.api.archiveSession(id, chat.directory) }; nav.pop() } },
                                     MenuItem("Delete", Ic.Trash, danger = true) { confirmDelete = true },
                                 ),
@@ -530,6 +541,25 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     Ico(Ic.Edit, tint = c.textDim, size = 18.dp); Spacer(Modifier.width(10.dp))
                     Txt("Editing a message: the chat goes back to it", size = 14.sp, color = c.textDim, modifier = Modifier.weight(1f))
                     IconBtn(Ic.Close, { editing = null; state.clear() }, size = 40.dp, iconSize = 18.dp)
+                }
+                // the message's own files: they go again with the new text unless taken off here
+                val files = it.parts.filter { p -> p.id !in dropped && (p.type == "file" || (p.type == "text" && app.ocmobile.data.Attachments.parseAttached(p.text) != null)) }
+                if (files.isNotEmpty()) Row(
+                    Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp).fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    files.forEach { p ->
+                        val name = if (p.type == "file") p.raw.str("filename") ?: "file" else app.ocmobile.data.Attachments.parseAttached(p.text)?.first ?: "file"
+                        Row(
+                            Modifier.clip(Oc.pill).background(c.surface).padding(start = 12.dp, end = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Ico(if (p.raw.str("mime")?.startsWith("image/") == true) Ic.Image else Ic.FileUp, tint = c.textDim, size = 15.dp)
+                            Spacer(Modifier.width(6.dp))
+                            Txt(name, Modifier.widthIn(max = 160.dp), size = 13.sp, maxLines = 1, raw = true)
+                            IconBtn(Ic.Close, { dropped = dropped + p.id }, size = 34.dp, iconSize = 14.dp, contentDescription = app.ocmobile.data.I18n.t("Remove"))
+                        }
+                    }
                 }
             }
             app.ocmobile.ui.components.InterruptedCard(id)
@@ -564,9 +594,10 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                         val text = state.text.trim()
                         val atts = state.attachments.toList()
                         val e = editing
+                        val drop = dropped
                         state.clear(); stick = true; editing = null; sendingNow = true
                         scope.launch {
-                            runCatching { if (e != null) hub.edit(ctx, id, e, text, atts) else hub.send(ctx, id, text, atts) }
+                            runCatching { if (e != null) hub.edit(ctx, id, e, text, atts, drop) else hub.send(ctx, id, text, atts) }
                                 .onFailure {
                                     // the risk notice was declined: the text comes back to the input
                                     if (it is app.ocmobile.data.MegaSearch.Cancelled) { state.text = text; state.attachments.addAll(atts) }

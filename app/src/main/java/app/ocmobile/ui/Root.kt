@@ -60,6 +60,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import app.ocmobile.ui.theme.Ic
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -153,46 +154,7 @@ fun OcRoot() {
         ToastHost()
         UndoHost()
         ReplyBanner()
-        if (Graph.prefs.onboarded && rt is RuntimeState.Running) StorageOffer()
-    }
-}
-
-/** After an update: "cl0udly takes 11.8 GB, 9 GB can go" with what exactly, once (StorageCheck). */
-@Composable
-private fun StorageOffer() {
-    val c = Oc.c
-    LaunchedEffect(Unit) { runCatching { app.ocmobile.runtime.StorageCheck.maybe() } }
-    val u by app.ocmobile.runtime.StorageCheck.offer.collectAsState()
-    val use = u ?: return
-    val scope = rememberCoroutineScope()
-    var freeing by remember { mutableStateOf(false) }
-    var undo by remember { mutableStateOf(use.snapshots > 200_000_000) }
-    fun gb(b: Long) = app.ocmobile.data.Attachments.human(b)
-    val gain = use.freeable + if (undo) use.snapshots else 0
-    app.ocmobile.ui.components.OcDialog(
-        app.ocmobile.data.I18n.t("cl0udly takes") + " " + gb(use.total),
-        { app.ocmobile.runtime.StorageCheck.offer.value = null },
-        if (freeing) "Freeing…" else app.ocmobile.data.I18n.t("Free") + " " + gb(gain),
-        if (freeing || gain <= 0) null else ({
-            freeing = true
-            scope.launch { runCatching { app.ocmobile.runtime.StorageCheck.free(undo) }; freeing = false; Graph.chats.toasts.tryEmit(app.ocmobile.data.I18n.t("Freed") + " " + gb(gain)) }
-        }),
-        dismissText = "Not now",
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Txt("Most of it can go without touching your chats, projects or settings:", size = 15.sp, color = c.textDim, lineHeight = 21.sp)
-            listOf("Download caches" to use.caches, "Previous OpenCode" to use.previous, "Package cache" to use.aptCache).filter { it.second > 10_000_000 }.forEach { (n, b) ->
-                Row(Modifier.fillMaxWidth()) { Txt(n, size = 15.sp, modifier = Modifier.weight(1f)); Txt(gb(b), size = 15.sp, color = c.textDim) }
-            }
-            if (use.snapshots > 10_000_000) Row(Modifier.fillMaxWidth().clip(Oc.round(10.dp)).clickable { undo = !undo }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Txt("Undo history (snapshots)", size = 15.sp)
-                    Txt(gb(use.snapshots) + ", " + app.ocmobile.data.I18n.t("past edits can't be undone after"), size = 13.sp, color = c.textDim)
-                }
-                app.ocmobile.ui.components.OcSwitch(undo) { undo = it }
-            }
-            Txt("Settings, OpenCode, Local server, Space used shows it any time.", size = 13.sp, color = c.textDim, lineHeight = 19.sp)
-        }
+        if (Graph.prefs.onboarded && rt is RuntimeState.Running) app.ocmobile.ui.screens.StorageOffer(remember { app.ocmobile.ui.NavMemory.nav })
     }
 }
 
@@ -283,7 +245,9 @@ private fun Shell(rt: RuntimeState) {
 
     // How far the drawer is out, 0..1: the screen behind follows it to the right and shrinks a little.
     var screenW by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
-    val sheetW = screenW * DRAWER_WIDTH
+    // cl0udly: the menu takes the whole screen and pushes the chat out, as in ChatGPT
+    val drawerWidth = if (Oc.almost) 1f else DRAWER_WIDTH
+    val sheetW = screenW * drawerWidth
     fun drawerProgress(): Float {
         val off = drawer.currentOffset
         return if (sheetW <= 0f || off.isNaN()) (if (drawer.isOpen) 1f else 0f) else (1f + off / sheetW).coerceIn(0f, 1f)
@@ -312,8 +276,21 @@ private fun Shell(rt: RuntimeState) {
         if (Graph.prefs.onboarded && !Graph.prefs.loginSeen && Graph.prefs.signedIn.isBlank()) { kotlinx.coroutines.delay(500); nav.push(Route.Login) }
     }
 
-    BackHandler(drawer.isOpen || nav.stack.size > 1 || nav.current != Route.Home) {
-        if (drawer.isOpen) scope.launch { drawer.slideClose() } else nav.pop()
+    BackHandler(drawer.isOpen) { scope.launch { drawer.slideClose() } }
+    // back follows the finger, as in ChatGPT and Claude: the system's back gesture (Android 14+) reports how far
+    // the finger went, the screen slides right with it and the one underneath shows; let go to go back, or
+    // turn the finger round to stay. Three-button navigation gets the same slide after the tap.
+    val back = remember { androidx.compose.animation.core.Animatable(0f) }
+    androidx.activity.compose.PredictiveBackHandler(!drawer.isOpen && (nav.stack.size > 1 || nav.current != Route.Home)) { progress ->
+        try {
+            progress.collect { e -> back.snapTo(screenW * 0.9f * e.progress) }
+            back.animateTo(screenW, tween(Mo.SMALL, easing = Mo.Out))
+            nav.popAfterSwipe()
+            back.snapTo(0f)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            scope.launch { back.animateTo(0f, tween(Mo.SMALL, easing = Mo.Out)) }
+            throw e
+        }
     }
 
     androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
@@ -336,11 +313,12 @@ private fun Shell(rt: RuntimeState) {
         // scrolling, pages and back); while a finger is on the mascot it doesn't either: it's being petted and pulled
         gesturesEnabled = !wide && (drawer.isOpen || (drawerSwipe(nav.current) && !app.ocmobile.ui.components.MascotGrab.held)),
         drawerContent = {
-            if (!wide) ModalDrawerSheet(drawerContainerColor = c.bg, drawerShape = RectangleShape, windowInsets = WindowInsets(0), modifier = Modifier.fillMaxWidth(DRAWER_WIDTH)) {
+            if (!wide) ModalDrawerSheet(drawerContainerColor = c.bg, drawerShape = RectangleShape, windowInsets = WindowInsets(0), modifier = Modifier.fillMaxWidth(drawerWidth)) {
                 DrawerContent(nav, shown = drawer.targetValue == DrawerValue.Open) { scope.launch { drawer.slideClose() } }
             }
         },
     ) {
+        val shrink = !Oc.almost
         Box(
             Modifier.fillMaxSize().onSizeChanged { screenW = it.width.toFloat() }.graphicsLayer {
                 val p = drawerProgress()
@@ -348,8 +326,10 @@ private fun Shell(rt: RuntimeState) {
                     // pushed right next to the drawer, shrunk from the left edge, with rounded corners
                     transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
                     translationX = sheetW * p
-                    scaleX = 1f - DRAWER_SHRINK * p; scaleY = scaleX
-                    shape = RoundedCornerShape((DRAWER_CORNER * p).dp)
+                    if (shrink) {
+                        scaleX = 1f - DRAWER_SHRINK * p; scaleY = scaleX
+                        shape = RoundedCornerShape((DRAWER_CORNER * p).dp)
+                    }
                     clip = true
                 }
             },
@@ -366,8 +346,7 @@ private fun Shell(rt: RuntimeState) {
           androidx.compose.runtime.CompositionLocalProvider(app.ocmobile.ui.components.LocalFloatBar provides if (floatTabs) app.ocmobile.ui.components.FLOAT_TABS else 0.dp) {
               // back by swiping from the left edge (targetSdk 28 has no system predictive back). Only on screens
               // with a back arrow: on home and in chats a swipe from the edge opens the drawer.
-              val back = remember { androidx.compose.animation.core.Animatable(0f) }
-              val prev = nav.previous
+              val prev = nav.previous ?: Route.Home.takeIf { nav.current != Route.Home }
               val swipeable = nav.stack.size > 1 && nav.current !is Route.Chat && !drawer.isOpen
               if (back.value > 0f && prev != null) {
                   val k = (back.value / screenW.coerceAtLeast(1f)).coerceIn(0f, 1f)
@@ -388,6 +367,12 @@ private fun Shell(rt: RuntimeState) {
                           nav.direction == 2 -> fadeIn(tween(Mo.SMALL, easing = Mo.Out)) togetherWith fadeOut(tween(Mo.SMALL, easing = Mo.Out))
                           // fast: the screen slides in within ~200 ms with a sharp start and a soft stop;
                           // the one underneath moves a quarter of the way (parallax) and dims
+                          // cl0udly: the whole new screen slides over from the right edge and goes back the same way, so a
+                          // tap and the back gesture (which drags the screen by the finger) look like one motion
+                          almost && nav.direction > 0 -> slideInHorizontally(tween(Mo.SCREEN, easing = Mo.Out)) { it } togetherWith
+                              slideOutHorizontally(tween(Mo.SCREEN, easing = Mo.Out)) { -it / 4 }
+                          almost && nav.direction < 0 -> slideInHorizontally(tween(Mo.SCREEN, easing = Mo.Out)) { -it / 4 } togetherWith
+                              slideOutHorizontally(tween(Mo.SCREEN, easing = Mo.Out)) { it }
                           nav.direction > 0 -> (slideInHorizontally(tween(Mo.MEDIUM, easing = Mo.Out)) { it / 5 } + fadeIn(tween(Mo.SMALL, easing = Mo.Out))) togetherWith
                               (slideOutHorizontally(tween(Mo.MEDIUM, easing = Mo.Out)) { -it / 4 } + fadeOut(tween(Mo.SMALL, 50, Mo.Out)))
                           nav.direction < 0 -> (slideInHorizontally(tween(Mo.MEDIUM, easing = Mo.Out)) { -it / 4 } + fadeIn(tween(Mo.SMALL, easing = Mo.Out))) togetherWith
@@ -469,8 +454,11 @@ private fun drawerSwipe(r: Route) = r == Route.Home || r == Route.NewCode || r i
 
 @Composable
 private fun ScreenFrame(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Oc.c.bg), contentAlignment = Alignment.TopCenter) {
-        Box(Modifier.widthIn(max = 720.dp).fillMaxSize()) { content() }
+    val tc = remember { app.ocmobile.ui.components.TitleCollapse() }
+    Box(Modifier.fillMaxSize().background(Oc.c.bg).nestedScroll(tc.conn), contentAlignment = Alignment.TopCenter) {
+        androidx.compose.runtime.CompositionLocalProvider(app.ocmobile.ui.components.LocalTitleCollapse provides tc) {
+            Box(Modifier.widthIn(max = 720.dp).fillMaxSize()) { content() }
+        }
     }
 }
 
@@ -507,6 +495,9 @@ private fun RouteContent(r: Route, nav: Nav, open: () -> Unit) {
         Route.Capabilities -> CapabilitiesScreen(nav)
         Route.Instructions -> app.ocmobile.ui.screens.InstructionsScreen(nav)
         Route.OcSettings -> OcSettingsScreen(nav)
+        Route.Storage -> app.ocmobile.ui.screens.StorageScreen(nav)
+        Route.Terminal -> app.ocmobile.ui.screens.TerminalScreen(nav)
+        is Route.Files -> app.ocmobile.ui.screens.FilesScreen(r.path, nav)
         Route.Appearance -> AppearanceScreen(nav)
         Route.SideMenu -> app.ocmobile.ui.screens.SideMenuScreen(nav)
         Route.PhoneTools -> app.ocmobile.ui.screens.PhoneToolsScreen(nav)

@@ -149,7 +149,8 @@ fun ComposerHost(
     val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) { uris ->
         uris.forEach { state.attachments.add(Attachments.describe(ctx, it)) }
     }
-    val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+    // GET_CONTENT, not OPEN_DOCUMENT: the system picker then also lists file managers and archivers (ZArchiver, MT Manager)
+    val files = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
         uris.forEach { u ->
             runCatching { ctx.contentResolver.takePersistableUriPermission(u, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
             state.attachments.add(Attachments.describe(ctx, u))
@@ -426,7 +427,7 @@ fun ComposerHost(
     if (state.showPlus) FloatMenu({ state.showPlus = false }, listOf(
         FloatItem("Camera", Ic.Camera) { openCamera() },
         FloatItem("Photos", Ic.Image) { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-        FloatItem("Files", Ic.FileUp) { files.launch(arrayOf("*/*")) },
+        FloatItem("Files", Ic.FileUp) { files.launch("*/*") },
         FloatItem("Connectors", Ic.Puzzle, dividerAbove = true) { nav.push(Route.Connectors) },
         FloatItem("Skills", Ic.Scroll) { nav.push(Route.Skills) },
         FloatItem("More", Ic.More) { state.showAdd = true },
@@ -443,7 +444,7 @@ fun ComposerHost(
                 camera.launch(u)
             },
             onPhotos = { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-            onFiles = { files.launch(arrayOf("*/*")) },
+            onFiles = { files.launch("*/*") },
             onVoice = onVoice,
             fromMenu = prefs.plusStyle == "popover" && !terminal,
         )
@@ -460,7 +461,7 @@ fun ComposerHost(
                 camera.launch(u)
             },
             onPhotos = { state.showAdd = false; photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-            onFiles = { state.showAdd = false; files.launch(arrayOf("*/*")) },
+            onFiles = { state.showAdd = false; files.launch("*/*") },
             onVoice = onVoice,
             attached = state.attachments.map { it.uri }.toSet(),
             onToggle = { u -> state.attachments.firstOrNull { it.uri == u }?.let { state.attachments.remove(it) } ?: state.attachments.add(Attachments.describe(ctx, u)) },

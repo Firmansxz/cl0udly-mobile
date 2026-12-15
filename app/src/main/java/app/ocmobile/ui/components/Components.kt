@@ -63,6 +63,8 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import kotlin.math.roundToInt
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.alpha
@@ -233,19 +235,68 @@ private fun ClaudeTopBar(title: String?, left: @Composable (() -> Unit)?, right:
  */
 @Composable
 private fun LargeTitleBar(title: String, left: @Composable (() -> Unit)?, right: @Composable RowScope.() -> Unit) {
+    val tc = LocalTitleCollapse.current
+    // 0 while the big title shows, 1 once it has gone up into the bar
+    val f = if (tc == null || tc.max <= 0f) 0f else (tc.px / tc.max).coerceIn(0f, 1f)
     Column(Modifier.fillMaxWidth().statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.runtime.CompositionLocalProvider(LocalInTopBar provides true) {
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { left?.invoke() }
-                Row(verticalAlignment = Alignment.CenterVertically, content = right)
+        Box(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 8.dp)) {
+            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalInTopBar provides true) {
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { left?.invoke() }
+                    Row(verticalAlignment = Alignment.CenterVertically, content = right)
+                }
             }
+            // the small title takes its place in the bar as the big one leaves, as in Claude and iOS
+            if (f > 0.55f) Txt(
+                title, Modifier.align(Alignment.Center).padding(horizontal = 64.dp).graphicsLayer {
+                    val k = ((f - 0.55f) / 0.45f).coerceIn(0f, 1f); alpha = k; translationY = (1f - k) * 6.dp.toPx()
+                }, size = 17.sp, weight = FontWeight.SemiBold, maxLines = 1,
+            )
         }
-        Txt(
-            title, Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 14.dp).riseIn(0),
-            size = 32.sp, weight = FontWeight.SemiBold, maxLines = 1,
-        )
+        // the big title scrolls up with the page and is gone by the time the list moves (TitleCollapse)
+        Box(
+            Modifier.fillMaxWidth().clipToBounds().layout { m, cons ->
+                val p = m.measure(cons.copy(minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity))
+                if (tc != null && tc.max != p.height.toFloat()) tc.max = p.height.toFloat()
+                val off = (tc?.px ?: 0f).coerceIn(0f, p.height.toFloat())
+                layout(p.width, (p.height - off).roundToInt()) { p.place(0, -(off * 0.5f).roundToInt()) }
+            },
+        ) {
+            Txt(
+                title, Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 14.dp).riseIn(0).graphicsLayer {
+                    alpha = (1f - f * 1.6f).coerceIn(0f, 1f)
+                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
+                    val sc = 1f - 0.12f * f; scaleX = sc; scaleY = sc
+                },
+                size = 32.sp, weight = FontWeight.SemiBold, maxLines = 1,
+            )
+        }
     }
 }
+
+/**
+ * The large title of a screen collapsing as its page scrolls: each screen gets one (Root's ScreenFrame), the
+ * page's scrolling first moves the title up into the bar and only then the list, and back at the top it comes
+ * down again. Screens without a large title leave [max] at 0 and nothing is taken.
+ */
+class TitleCollapse {
+    var px by androidx.compose.runtime.mutableFloatStateOf(0f)
+    var max by androidx.compose.runtime.mutableFloatStateOf(0f)
+    val conn = object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+        override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
+            if (available.y >= 0f || max <= 0f || px >= max) return androidx.compose.ui.geometry.Offset.Zero
+            val take = maxOf(available.y, -(max - px)); px -= take
+            return androidx.compose.ui.geometry.Offset(0f, take)
+        }
+        override fun onPostScroll(consumed: androidx.compose.ui.geometry.Offset, available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
+            if (available.y <= 0f || px <= 0f) return androidx.compose.ui.geometry.Offset.Zero
+            val give = minOf(available.y, px); px -= give
+            return androidx.compose.ui.geometry.Offset(0f, give)
+        }
+    }
+}
+
+val LocalTitleCollapse = androidx.compose.runtime.staticCompositionLocalOf<TitleCollapse?> { null }
 
 /**
  * Rises [dy] into place and fades in once, when it first shows; [index] staggers a column of them 30 ms apart

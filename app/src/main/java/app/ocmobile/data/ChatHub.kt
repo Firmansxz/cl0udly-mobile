@@ -36,6 +36,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     fun draft(id: String, text: String) { drafts[id] = text }
     val permissions = MutableStateFlow<List<PermissionReq>>(emptyList())
     val questions = MutableStateFlow<List<QuestionReq>>(emptyList())
+    private val QUESTION_WAIT = 10 * 60_000L
     val loaded = MutableStateFlow(false)
     /** Why sessions are retrying: free-tier limit, provider error and so on. */
     val retries = MutableStateFlow<Map<String, RetryInfo>>(emptyMap())
@@ -290,6 +291,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             "question.asked" -> {
                 val q = parseQuestion(p)
                 questions.update { l -> l.filterNot { it.id == q.id } + q }
+                autoAnswer(q, e.directory)
             }
             "question.replied", "question.rejected" -> p.str("requestID")?.let { rid -> questions.update { l -> l.filterNot { it.id == rid } } }
             "session.error" -> {
@@ -501,22 +503,41 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         chats[sessionId]?.load()
     }
 
-    suspend fun edit(ctx: Context, sessionId: String, m: ChatMessage, text: String, atts: List<Attachment>) {
+    /** [drop]: ids of the message's files the user took off while editing; the rest go with the new text. */
+    suspend fun edit(ctx: Context, sessionId: String, m: ChatMessage, text: String, atts: List<Attachment>, drop: Set<String> = emptySet()) {
         val dir = session(sessionId)?.directory
         runCatching { api.abort(sessionId, dir) }
         api.revert(sessionId, dir, m.id)
         chats[sessionId]?.truncateFrom(m.id)
-        val keep = m.parts.filter { it.type == "file" }.map { p ->
+        val keep = m.parts.filter { it.type == "file" && it.id !in drop }.map { p ->
             buildJsonObject {
                 put("type", "file")
                 p.raw.str("mime")?.let { put("mime", it) }
                 p.raw.str("filename")?.let { put("filename", it) }
                 p.raw.str("url")?.let { put("url", it) }
             }
-        } + m.parts.filter { it.type == "text" && Attachments.parseAttached(it.text) != null }.map { p ->
+        } + m.parts.filter { it.type == "text" && it.id !in drop && Attachments.parseAttached(it.text) != null }.map { p ->
             buildJsonObject { put("type", "text"); put("text", p.text); put("synthetic", true) }
         }
         send(ctx, sessionId, text, atts, keep)
+    }
+
+    /**
+     * A question left unanswered for [QUESTION_WAIT] (you walked away): the agent is told to pick what it thinks
+     * best and go on, so a long task doesn't stand still all night. Off in Settings → Permissions.
+     */
+    private fun autoAnswer(q: app.ocmobile.api.QuestionReq, dir: String?) {
+        if (!Graph.prefs.questionAuto) return
+        Graph.scope.launch {
+            kotlinx.coroutines.delay(QUESTION_WAIT)
+            if (questions.value.none { it.id == q.id } || !Graph.prefs.questionAuto) return@launch
+            val answers = q.questions.map { item ->
+                if (item.custom) listOf("No answer from me for 10 minutes. Pick the option you think is best and carry on.") // i18n-ignore
+                else listOfNotNull(item.options.firstOrNull()?.label)
+            }
+            runCatching { api.replyQuestion(q.id, dir ?: session(q.sessionID)?.directory, answers) }
+                .onSuccess { questions.update { l -> l.filterNot { it.id == q.id } } }
+        }
     }
 
     /** A chat finished while the app was open on another screen: Root shows a banner for it. */
