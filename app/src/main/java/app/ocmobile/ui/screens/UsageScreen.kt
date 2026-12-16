@@ -88,7 +88,9 @@ private fun UsageCard(title: String, w: UsageWindow) {
 @Composable
 private fun UsageHero(snap: app.ocmobile.data.UsageSnapshot) {
     val c = Oc.c
-    val wins = listOf(Triple("5 hours", snap.fiveHour, 1f), Triple("7 days", snap.week, 0.62f), Triple("30 days", snap.month, 0.36f))
+    // only the windows this plan has: ChatGPT and Claude have no 30 days, Copilot only a month
+    val wins = listOf(Triple("5 hours", snap.fiveHour, 1f), Triple("7 days", snap.week, 0.62f), Triple("30 days", snap.month, 0.36f)).filter { it.second.limit > 0 }
+    if (wins.isEmpty()) return
     val grow = remember { androidx.compose.animation.core.Animatable(0f) }
     LaunchedEffect(Unit) { grow.animateTo(1f, androidx.compose.animation.core.tween(400, easing = app.ocmobile.ui.theme.Mo.Out)) }
     fun tint(w: UsageWindow, a: Float) = if (w.percent >= 85) c.danger else c.accent.copy(alpha = a)
@@ -108,9 +110,9 @@ private fun UsageHero(snap: app.ocmobile.data.UsageSnapshot) {
                     }
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    val p = snap.fiveHour.percent
+                    val p = wins.first().second.percent
                     Txt(if (p > 0 && p < 1) "<1%" else "${(p * grow.value).toInt()}%", size = 26.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                    Txt("5 hours", size = 12.sp, color = c.textDim)
+                    Txt(wins.first().first, size = 12.sp, color = c.textDim)
                 }
             }
             Spacer(Modifier.width(18.dp))
@@ -199,12 +201,14 @@ fun UsageScreen(nav: Nav) {
             Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 SmallButton("Edit limits", { edit = true })
                 val ctx = androidx.compose.ui.platform.LocalContext.current
-                SmallButton("Billing", { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://opencode.ai/console")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) })
+                SmallButton("Billing", { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(when (snap.provider) { // i18n-ignore
+                    "openai" -> "https://chatgpt.com/codex/settings/usage"; "anthropic" -> "https://claude.ai/settings/usage" // i18n-ignore
+                    "github-copilot" -> "https://github.com/settings/copilot"; else -> "https://opencode.ai/console" })).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) })
                 SmallButton(if (refreshing) "Refreshing…" else "Refresh", { Graph.usage.refreshOfficial(force = true); scope.launch { Graph.usage.backfill() } })
                 if (refreshing) Spinner(18.dp, stroke = 2.dp)
             }
             Txt(
-                (snap.officialAt?.let { "Limits from opencode.ai, updated ${((System.currentTimeMillis() - it) / 60_000).let { m -> if (m < 1) "just now" else "$m min ago" }}. " } ?: "Limits estimated on this device. ") + // i18n-ignore
+                (snap.officialAt?.let { "Limits from ${snap.source.ifEmpty { "opencode.ai" }}, updated ${((System.currentTimeMillis() - it) / 60_000).let { m -> if (m < 1) "just now" else "$m min ago" }}. " } ?: "Limits estimated on this device. ") + // i18n-ignore
                     "Costs below are list prices of ${app.ocmobile.ui.components.Fmt.count(snap.tracked.toLong(), "reply", "replies")} seen here, about ${money(snap.totalMonth)} in 30 days.", // i18n-ignore
                 size = 14.sp, color = c.textDim, modifier = Modifier.padding(horizontal = 20.dp), lineHeight = 20.sp,
             )
@@ -234,15 +238,25 @@ private fun EditLimitsDialog(onDone: () -> Unit) {
     var w by remember { mutableStateOf(p.limitWeek.toString().removeSuffix(".0")) }
     var m by remember { mutableStateOf(p.limitMonth.toString().removeSuffix(".0")) }
     var prov by remember { mutableStateOf(p.limitProviders) }
+    var auto by remember { mutableStateOf(p.limitAuto) }
     OcDialog("Limits (USD)", onDone, "Save", {
         a.toDoubleOrNull()?.let { p.limit5h = it }; w.toDoubleOrNull()?.let { p.limitWeek = it }; m.toDoubleOrNull()?.let { p.limitMonth = it }
-        p.limitProviders = prov; Graph.usage.recompute(); onDone()
+        p.limitProviders = prov; p.limitAuto = auto; Graph.usage.refreshOfficial(force = true); Graph.usage.recompute(); onDone()
     }) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Txt("5 hours", size = 14.sp, color = Oc.c.textDim); OcTextField(a, { a = it }, keyboardType = KeyboardType.Decimal)
-            Txt("7 days", size = 14.sp, color = Oc.c.textDim); OcTextField(w, { w = it }, keyboardType = KeyboardType.Decimal)
-            Txt("30 days", size = 14.sp, color = Oc.c.textDim); OcTextField(m, { m = it }, keyboardType = KeyboardType.Decimal)
-            Txt("Providers counted (comma separated, empty = all)", size = 14.sp, color = Oc.c.textDim); OcTextField(prov, { prov = it })
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Txt("Plan of the model in use", size = 15.sp)
+                    Txt("ChatGPT, Claude, Copilot and Go limits are read from the plan itself", size = 13.sp, color = Oc.c.textDim)
+                }
+                app.ocmobile.ui.components.OcSwitch(auto) { auto = it }
+            }
+            if (!auto) {
+                Txt("5 hours", size = 14.sp, color = Oc.c.textDim); OcTextField(a, { a = it }, keyboardType = KeyboardType.Decimal)
+                Txt("7 days", size = 14.sp, color = Oc.c.textDim); OcTextField(w, { w = it }, keyboardType = KeyboardType.Decimal)
+                Txt("30 days", size = 14.sp, color = Oc.c.textDim); OcTextField(m, { m = it }, keyboardType = KeyboardType.Decimal)
+                Txt("Providers counted (comma separated, empty = all)", size = 14.sp, color = Oc.c.textDim); OcTextField(prov, { prov = it })
+            }
         }
     }
 }

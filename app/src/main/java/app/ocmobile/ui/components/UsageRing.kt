@@ -223,12 +223,14 @@ private fun UsagePanel(chat: Chat?, nav: Nav, onDismiss: () -> Unit) {
         val tools = ContextUsage.tools(pid, mid, chat.directory)
         ctx = ContextUsage.compute(chat.messages.toList(), tools, window, chat.directory)
     }
+    val name = snap.planName.ifEmpty { "Your limits" }
     val plan = when {
-        snap.officialAt != null -> "OpenCode Go, from opencode.ai"
-        prefs.limitProviders.contains("opencode-go") -> "OpenCode Go, estimated"
-        else -> "Your limits, estimated"
+        snap.source.isNotEmpty() -> app.ocmobile.data.I18n.t("$name, from ${snap.source}")
+        snap.fiveHour.limit > 0 || snap.week.limit > 0 || snap.month.limit > 0 -> app.ocmobile.data.I18n.t("$name, estimated")
+        else -> app.ocmobile.data.I18n.t("$name, no limits to show")
     }
-    val windows = listOf("5-hour limit" to snap.fiveHour, "Weekly, all models" to snap.week, "Monthly" to snap.month)
+    // windows the plan doesn't have (or a plan without numbers of its own) are left out instead of an empty bar
+    val windows = listOf("5-hour limit" to snap.fiveHour, "Weekly, all models" to snap.week, "Monthly" to snap.month).filter { it.second.limit > 0 }
 
     val shape: Shape = when (look) {
         "terminal" -> RectangleShape

@@ -516,7 +516,8 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         runCatching { api.abort(sessionId, dir) }
         api.revert(sessionId, dir, m.id)
         chats[sessionId]?.truncateFrom(m.id)
-        val keep = m.parts.filter { it.type == "file" && it.id !in drop }.map { p ->
+        // only files the server has: a draft's stand-in points at content:// on the phone, which the server refuses
+        val keep = m.parts.filter { it.type == "file" && it.id !in drop && it.raw.str("url")?.let { u -> u.startsWith("data:") || u.startsWith("http") } == true }.map { p ->
             buildJsonObject {
                 put("type", "file")
                 p.raw.str("mime")?.let { put("mime", it) }
