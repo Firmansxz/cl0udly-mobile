@@ -16,8 +16,8 @@ Free (\d+(?:[.,]\d)?) (MB|GB)	释放 $1 $2
 Today ≈ (.+)	今天 ≈ $1
 14 days ≈ (.+)	14 天 ≈ $1
 ≈ (\S+) of (\S+)	≈ $1 / $2
-Limits from opencode\.ai, updated just now\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	额度来自 opencode.ai，刚刚更新。以下花费是本机见过 $1 条回复的标价，30 天约 $2。
-Limits from opencode\.ai, updated (\d+) min ago\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	额度来自 opencode.ai，$1 分钟前更新。以下花费是本机见过 $2 条回复的标价，30 天约 $3。
+Limits from (\S+), updated just now\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	额度来自 $1，刚刚更新。以下花费是本机见过 $2 条回复的标价，30 天约 $3。
+Limits from (\S+), updated (\d+) min ago\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	额度来自 $1，$2 分钟前更新。以下花费是本机见过 $3 条回复的标价，30 天约 $4。
 Limits estimated on this device\. Costs below are list prices of (\d+) repl(?:y|ies) seen here, about (\S+) in 30 days\.	额度按本机估算。以下花费是本机见过 $1 条回复的标价，30 天约 $2。
 Imported (\d+) notes into memory	已向记忆导入 $1 条笔记
 Saved to (.+)	已保存到 $1
@@ -179,3 +179,6 @@ at (\d{1,2}:\d{2}(?: [AP]M)?)	在 $1
 Show hidden models \((\d+)\)	显示隐藏的模型（$1）
 Show in the model menu: tick the ones your key can use \((\d+) of (\d+)\)	显示在模型菜单：勾上你的密钥可用的（$1 / $2）
 Clear undo history \((.+)\)	清空撤销历史（$1）
+(.+), from (\S+)	$1，数据来自 $2
+(.+), estimated	$1，估算
+(.+), no limits to show	$1，没有可显示的额度

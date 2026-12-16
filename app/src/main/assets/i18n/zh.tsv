@@ -2131,3 +2131,61 @@ Old chats with big files open again instead of closing the app	带大文件的�
 Disconnecting a provider is instant	断开服务商是即时生效的
 The model menu fills in by itself once the server is up	服务器一启动，模型菜单就会自行补全
 A slow phone's server is no longer restarted over and over	慢手机上的服务器不再被反复重启
+Messages and the pictures sent in them. Deleting a chat frees its part	消息及其中发送的图片。删除对话会释放对应的部分
+Chat change summaries	对话改动摘要
+The Changes view of each chat. The files themselves stay	每个对话的“改动”视图。文件本身会保留
+Undo history	撤销历史
+Copies of projects before each edit. After clearing, past edits can't be undone	每次编辑前的项目副本。清除后，之前的编辑将无法撤销
+Build and download caches	构建与下载缓存
+Gradle, npm, pip, apt and temp files. They come back when a build needs them	Gradle、npm、pip、apt 和临时文件。构建需要时会重新生成
+Tool output and logs	工具输出与日志
+Long command output the agent saved aside	智能体另存的长命令输出
+Files you attached	你附加的文件
+Copies of files sent to chats. Old chats can't reopen them after	发送到对话中的文件副本。清除后旧对话将无法再打开它们
+Your projects and files	你的项目和文件
+Everything the agent made in your home folder	智能体在你的主目录中创建的所有内容
+The program and its provider packages	程序及其提供方软件包
+The system and what was installed into it	系统及其中安装的内容
+Your limits	你的额度
+See what takes space and clear it in one tap. cl0udly tells you when it grows past 3 GB	查看占用空间的内容并一键清理。超过 3 GB 时 cl0udly 会提醒你
+Back follows your finger	返回手势跟随手指
+Swipe back and the screen moves with you, the previous one shows underneath	向后滑动时屏幕跟着移动，下面露出上一个页面
+A new side menu	全新的侧边菜单
+Bigger sections, chats below, a new chat, search and settings under the thumb	更大的分区，对话在下方，新对话、搜索和设置都在拇指可及处
+Files and Terminal	文件和终端
+Look through everything in Ubuntu and run commands yourself, in OpenCode settings	在 OpenCode 设置中浏览 Ubuntu 里的所有内容并自己运行命令
+Questions don't stall a task	提问不会让任务卡住
+No answer in 10 minutes and the agent picks the best option itself	10 分钟没有回答，智能体会自己选择最佳选项
+From a chat's menu, whenever you want, not only when the agent decides	随时从对话菜单中操作，而不只是在智能体决定时
+Fixes	修复
+Photo crop, big files, archivers in the file picker, files when editing a message, buttons on previewed sites	照片裁剪、大文件、文件选择器中的压缩工具、编辑消息时的文件、预览网站上的按钮
+Save to memory	保存到记忆
+Update my memory from this conversation: save what is lasting and worth remembering about me and my projects, briefly. Don't save what is already there.	根据这次对话更新我的记忆：简要保存关于我和我的项目中长期且值得记住的内容。已有的内容不要重复保存。
+Restart server	重启服务器
+Restarting the server…	正在重启服务器…
+Answer questions by itself	自动回答问题
+When a question waits 10 minutes with no answer, the agent picks the best option and goes on	问题等待 10 分钟仍无回答时，智能体会选择最佳选项并继续
+What the newest version brought	最新版本带来了什么
+What takes space, and clearing it	占用空间的内容及清理
+Everything in the local Ubuntu	本地 Ubuntu 中的所有内容
+Run commands in Ubuntu yourself	自己在 Ubuntu 中运行命令
+Nothing here by that name	这里没有这个名字的内容
+Plan of the model in use	当前所用模型的套餐
+ChatGPT, Claude, Copilot and Go limits are read from the plan itself	ChatGPT、Claude、Copilot 和 Go 的额度直接从套餐读取
+can be freed	可释放
+Nothing big to clear	没有需要清理的大文件
+Biggest folders	最大的文件夹
+Browse files	浏览文件
+Off saves the most space on big projects	关闭后在大型项目上最省空间
+Temp files older than three days and saved tool output older than a week go by themselves when the server starts.	服务器启动时，会自动删除超过三天的临时文件和超过一周的工具输出。
+Open storage	打开存储
+Chats and projects stay.	对话和项目会保留。
+This folder is empty	此文件夹为空
+items	项
+Couldn't share it	无法分享
+Copy path	复制路径
+It goes for good, it isn't moved to a bin.	将被永久删除，不会移到回收站。
+exit code	退出码
+The terminal works with the local server on this phone.	终端使用这台手机上的本地服务器。
+Ubuntu on this phone. Type a command below: ls, git status, python3 script.py	这台手机上的 Ubuntu。在下方输入命令：ls、git status、python3 script.py
+Last command	上一条命令
