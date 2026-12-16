@@ -85,8 +85,9 @@ object Graph {
         }
         events = EventHub(api, runtime)
         chats = ChatHub(api, events, prefs)
-        usage = UsageTracker(a, api, prefs, events)
+        // the catalog first: the usage tracker asks it for the plan of the model in use as soon as it's made
         catalog = Catalog(api, prefs, events)
+        usage = UsageTracker(a, api, prefs, events)
         events.start(scope)
         chats.start()
         catalog.start()
