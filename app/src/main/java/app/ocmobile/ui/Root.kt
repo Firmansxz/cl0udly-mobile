@@ -361,7 +361,10 @@ private fun Shell(rt: RuntimeState) {
                     }
                 },
             )) {
-                DrawerContent(nav, shown = drawer.targetValue == DrawerValue.Open) { scope.launch { drawer.slideClose() } }
+                // its lines come in as soon as it starts to come out: pulled by hand, the target stays "closed" until
+                // the finger lets go, and the menu used to slide out empty
+                val out by androidx.compose.runtime.remember { androidx.compose.runtime.derivedStateOf { drawer.targetValue == DrawerValue.Open || drawerProgress() > 0.02f } }
+                DrawerContent(nav, shown = out) { scope.launch { drawer.slideClose() } }
             }
         },
     ) {

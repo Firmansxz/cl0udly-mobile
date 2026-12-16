@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -238,28 +239,52 @@ private fun SpaceBar(m: SpaceMap) {
 fun StorageOffer(nav: Nav) {
     val c = Oc.c
     LaunchedEffect(Unit) { runCatching { app.ocmobile.runtime.StorageCheck.maybe() } }
-    val m by app.ocmobile.runtime.StorageCheck.offer.collectAsState()
-    val map = m ?: return
-    OcDialog(
-        app.ocmobile.data.I18n.t("cl0udly takes") + " " + size(map.total),
-        { app.ocmobile.runtime.StorageCheck.offer.value = null },
-        "Open storage",
-        { app.ocmobile.runtime.StorageCheck.offer.value = null; nav.push(Route.Storage) },
-        dismissText = "Not now",
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            map.parts.take(4).forEachIndexed { i, p ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(c.text.copy(alpha = shade(i))))
-                    Spacer(Modifier.width(10.dp))
-                    Txt(p.title, Modifier.weight(1f), size = 15.sp, maxLines = 1)
-                    Txt(size(p.bytes), size = 15.sp, color = c.textDim, raw = true)
+    val found by app.ocmobile.runtime.StorageCheck.offer.collectAsState()
+    // after the What's new page, never on top of it
+    if (Graph.prefs.seenVersion != app.ocmobile.data.Updater.current) return
+    val first = found ?: return
+    val scope = rememberCoroutineScope()
+    var map by remember(first) { mutableStateOf(first) }
+    var busy by remember { mutableStateOf<String?>(null) }
+    val done = remember { androidx.compose.runtime.mutableStateListOf<String>() }
+    fun close() { app.ocmobile.runtime.StorageCheck.offer.value = null }
+    // a tap per part, right here: no second screen and no second question (files sent into chats stay, old
+    // chats would lose them)
+    fun clear(key: String) = scope.launch {
+        busy = key
+        runCatching {
+            if (key == "undo") Graph.runtime.clearUndoHistory()
+            else withContext(Dispatchers.IO) { Storage.clear(Graph.runtime.paths, key) }
+            if (key == "build") Graph.prefs.ocPrevVersion = ""
+        }
+        map = withContext(Dispatchers.IO) { Storage.map(Graph.runtime.paths) }
+        done += key; busy = null
+    }
+    val parts = (first.parts.filter { it.clearable && it.key != "uploads" && it.bytes > 20_000_000 }).map { it.key }
+    OcDialog(app.ocmobile.data.I18n.t("cl0udly takes") + " " + size(map.total), { close() }, "Done", { close() }, dismissText = "Not now") {
+        Column {
+            if (parts.isEmpty()) Txt("Nothing here can go without losing what you'd miss.", size = 15.sp, color = c.textDim, lineHeight = 21.sp)
+            parts.forEach { key ->
+                val p = map.parts.firstOrNull { it.key == key } ?: first.parts.first { it.key == key }
+                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Txt(p.title, size = 16.sp, maxLines = 2, lineHeight = 21.sp)
+                        Txt(if (key in done) app.ocmobile.data.I18n.t("Cleared") else size(p.bytes), size = 14.sp, color = c.textDim, raw = true)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    when {
+                        key in done -> Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { Ico(Ic.Check, tint = c.text, size = 20.dp) }
+                        busy == key -> Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                            androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp), color = c.text, strokeWidth = 2.dp)
+                        }
+                        else -> SmallButton("Clear", { if (busy == null) clear(key) })
+                    }
                 }
             }
-            if (map.freeable > 100_000_000) Txt(
-                app.ocmobile.data.I18n.t("can be freed") + ": " + size(map.freeable) + ". " + app.ocmobile.data.I18n.t("Chats and projects stay."),
-                size = 14.sp, color = c.textDim, lineHeight = 20.sp, raw = true,
+            Txt(
+                "Chats and projects stay.", Modifier.padding(top = 8.dp), size = 14.sp, color = c.textDim,
             )
+            Txt("Open storage", Modifier.padding(top = 10.dp).clickable { close(); nav.push(Route.Storage) }, size = 15.sp, weight = androidx.compose.ui.text.font.FontWeight.Medium)
         }
     }
 }

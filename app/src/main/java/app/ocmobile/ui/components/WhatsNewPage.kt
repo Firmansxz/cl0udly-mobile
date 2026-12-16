@@ -50,14 +50,17 @@ class Feature(val icon: ImageVector, val title: String, val text: String)
 object WhatsNewFeatures {
     val byVersion: Map<String, List<Feature>> by lazy {
         mapOf(
-            "0.0.3 beta-7" to listOf(
+            "0.0.4 beta-1" to listOf(
+                Feature(Ic.Sparkle, "Think deeper", "Under a reply, ⋯ asks the same again at the model's deepest thinking"),
+                Feature(Ic.Chart, "Your plan's limits", "ChatGPT, Claude, Copilot and Go show their own numbers for the model in use"),
+                Feature(Ic.Menu, "Quieter and simpler", "Fewer colors, cleaner menus, and everything in the language you chose"),
+                Feature(Ic.Back, "Back follows your finger", "Swipe back and the screen moves with you, the side menu too"),
                 Feature(Ic.Drive, "Storage", "See what takes space and clear it in one tap. cl0udly tells you when it grows past 3 GB"),
-                Feature(Ic.Back, "Back follows your finger", "Swipe back and the screen moves with you, the previous one shows underneath"),
-                Feature(Ic.Menu, "A new side menu", "Bigger sections, chats below, a new chat, search and settings under the thumb"),
-                Feature(Ic.Folder, "Files and Terminal", "Look through everything in Ubuntu and run commands yourself, in OpenCode settings"),
+                Feature(Ic.Folder, "A folder for each chat", "What you send and what the agent makes stay with their chat and go with it"),
+                Feature(Ic.Waveform, "Voice mode", "One quiet shape that listens, thinks and talks"),
+                Feature(Ic.Terminal, "Files and Terminal", "Look through everything in Ubuntu and run commands yourself, in OpenCode settings"),
                 Feature(Ic.Clock, "Questions don't stall a task", "No answer in 10 minutes and the agent picks the best option itself"),
-                Feature(Ic.Sparkle, "Save to memory", "From a chat's menu, whenever you want, not only when the agent decides"),
-                Feature(Ic.Check, "Fixes", "Photo crop, big files, archivers in the file picker, files when editing a message, buttons on previewed sites"),
+                Feature(Ic.Check, "Fixes", "Saving several files, menus that showed the chat through them, screens that blinked after back, photo crop, big files"),
             ),
         )
     }
@@ -67,8 +70,8 @@ object WhatsNewFeatures {
 object WhatsNewUi { var open by androidx.compose.runtime.mutableStateOf(false) }
 
 /**
- * What's new after an update, as a page of its own like in the big apps: a large title, the features rising in
- * one after another, each with its icon on a tile, and one button at the bottom. Replaces the old small card.
+ * What's new after an update, in the almost way: the version's sign (a ball of dots with a moon on its ring) on
+ * top, the version, then plain lines, a name and what it does, and one button at the bottom. No colors, no tiles.
  */
 @Composable
 fun WhatsNewPage(version: String, features: List<Feature>, onDone: () -> Unit) {
@@ -86,24 +89,19 @@ fun WhatsNewPage(version: String, features: List<Feature>, onDone: () -> Unit) {
     ) {
         Column(
             Modifier.widthIn(max = 560.dp).fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, top = 56.dp, bottom = 140.dp)
+                .padding(start = 28.dp, end = 28.dp, top = 8.dp, bottom = 140.dp)
                 .graphicsLayer { translationY = (1f - enter.value) * 24.dp.toPx() },
         ) {
-            Txt("cl0udly $version", Modifier.riseIn(0), size = 15.sp, color = c.textDim, raw = true)
-            Spacer(Modifier.height(6.dp))
-            Txt("What's new", Modifier.riseIn(0), size = 36.sp, weight = FontWeight.SemiBold)
-            Spacer(Modifier.height(30.dp))
+            OrbitMark(Modifier.fillMaxWidth().height(260.dp).riseIn(0), dot = c.text.copy(alpha = 0.62f), line = c.text.copy(alpha = 0.16f))
+            Txt(version, Modifier.riseIn(0), size = 14.sp, color = c.textDim, raw = true)
+            Spacer(Modifier.height(4.dp))
+            Txt("What's new", Modifier.riseIn(0), size = 30.sp, weight = FontWeight.SemiBold)
+            Spacer(Modifier.height(26.dp))
             features.forEachIndexed { i, f ->
-                Row(Modifier.fillMaxWidth().padding(bottom = 22.dp).riseIn(i + 1, 14.dp)) {
-                    Box(Modifier.size(48.dp).clip(RoundedCornerShape(15.dp)).background(c.surface), contentAlignment = Alignment.Center) {
-                        Ico(f.icon, tint = c.text, size = 24.dp)
-                    }
-                    Spacer(Modifier.width(16.dp))
-                    Column(Modifier.weight(1f).padding(top = 2.dp)) {
-                        Txt(f.title, size = 17.sp, weight = FontWeight.SemiBold, lineHeight = 22.sp)
-                        Spacer(Modifier.height(3.dp))
-                        Txt(f.text, size = 15.sp, color = c.textDim, lineHeight = 21.sp)
-                    }
+                Column(Modifier.fillMaxWidth().padding(bottom = 20.dp).riseIn(i + 1, 12.dp)) {
+                    Txt(f.title, size = 16.sp, weight = FontWeight.Medium, lineHeight = 21.sp)
+                    Spacer(Modifier.height(2.dp))
+                    Txt(f.text, size = 15.sp, color = c.textDim, lineHeight = 21.sp)
                 }
             }
         }
@@ -114,7 +112,7 @@ fun WhatsNewPage(version: String, features: List<Feature>, onDone: () -> Unit) {
                 .navigationBarsPadding().padding(start = 24.dp, end = 24.dp, top = 36.dp, bottom = 20.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Pill("Continue", { close() }, Modifier.widthIn(max = 512.dp).fillMaxWidth().riseIn(features.size + 1))
+            Pill("Got it", { close() }, Modifier.widthIn(max = 512.dp).fillMaxWidth().riseIn(features.size + 1))
         }
     }
 }

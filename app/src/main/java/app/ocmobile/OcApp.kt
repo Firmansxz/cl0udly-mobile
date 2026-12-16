@@ -63,7 +63,8 @@ object Graph {
         prefs = Prefs(a)
         I18n.lang = prefs.language
         paths = RuntimePaths(a)
-        DemoSeed.apply(a)
+        // the ad build's demo chats live outside git; by name, so a clean checkout builds without them
+        if (BuildConfig.DEMO) runCatching { Class.forName("app.ocmobile.DemoSeed").let { it.getMethod("apply", Application::class.java).invoke(it.getField("INSTANCE").get(null), a) } }
         devices = Devices(prefs)
         api = OpenCodeApi(prefs)
         runtime = RuntimeController(a, paths, prefs, api)
