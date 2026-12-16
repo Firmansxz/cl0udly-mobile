@@ -197,3 +197,4 @@ used (\d+) tools	使用了 $1 个工具
 (\d+)d	$1 天
 (\d+) shelves	$1 个书架
 Connected, (\d+) tools	已连接，$1 个工具
+Saved (.+) to Download/OpenCode	$1 已保存到 Download/OpenCode

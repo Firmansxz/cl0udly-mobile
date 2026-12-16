@@ -200,3 +200,4 @@ used (\d+) tools	usou $1 ferramentas
 (\d+)d	$1 d
 (\d+) shelves	$1 prateleiras
 Connected, (\d+) tools	Conectado, $1 ferramentas
+Saved (.+) to Download/OpenCode	$1 salvo em Download/OpenCode

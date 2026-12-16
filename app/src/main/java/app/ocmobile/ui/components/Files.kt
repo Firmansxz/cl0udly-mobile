@@ -149,7 +149,7 @@ object OutFiles {
         val u = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
         if (u == null) { Graph.chats.toasts.tryEmit("Could not save ${f.name}"); return@withContext }
         ctx.contentResolver.openOutputStream(u)?.use { out -> f.inputStream().use { it.copyTo(out) } }
-        Graph.chats.toasts.tryEmit("Saved to Download/OpenCode")
+        Graph.chats.toasts.tryEmit("Saved ${f.name} to Download/OpenCode")
     }
 
     fun human(b: Long) = app.ocmobile.data.Attachments.human(b)
@@ -309,8 +309,15 @@ private fun Actions(f: File) {
     val ctx = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val c = Oc.c
+    // each card shows its own result: with several files tapped quickly, one shared "Saved" note read as if the
+    // other buttons were on a cooldown
+    var saved by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     Row {
-        IconBtn(Ic.Download, { scope.launch { runCatching { OutFiles.save(ctx, f) } } }, size = 38.dp, iconSize = 19.dp, tint = c.textDim)
+        IconBtn(if (saved) Ic.Check else Ic.Download, {
+            if (!saved) scope.launch {
+                runCatching { OutFiles.save(ctx, f) }.onSuccess { saved = true; kotlinx.coroutines.delay(2500); saved = false }
+            }
+        }, size = 38.dp, iconSize = 19.dp, tint = if (saved) c.text else c.textDim)
         IconBtn(Ic.Share, { OutFiles.share(ctx, f) }, size = 38.dp, iconSize = 19.dp, tint = c.textDim)
     }
 }
