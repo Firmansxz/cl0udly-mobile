@@ -250,9 +250,13 @@ private fun Shell(rt: RuntimeState) {
     // cl0udly: the menu takes the whole screen and pushes the chat out, as in ChatGPT
     val drawerWidth = if (Oc.almost) 1f else DRAWER_WIDTH
     val sheetW = screenW * drawerWidth
+    // cl0udly: the menu follows a sideways swipe from anywhere on the screen, as in ChatGPT. Material's own drag
+    // wanted half the screen before it would open the full-width menu; this one opens it after a short pull or a flick
+    val pull = remember { androidx.compose.animation.core.Animatable(0f) }
     fun drawerProgress(): Float {
         val off = drawer.currentOffset
-        return if (sheetW <= 0f || off.isNaN()) (if (drawer.isOpen) 1f else 0f) else (1f + off / sheetW).coerceIn(0f, 1f)
+        val material = if (sheetW <= 0f || off.isNaN()) (if (drawer.isOpen) 1f else 0f) else (1f + off / sheetW).coerceIn(0f, 1f)
+        return maxOf(material, pull.value)
     }
     // the keyboard goes away as soon as the drawer starts to come out, not after it's open
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
@@ -336,7 +340,7 @@ private fun Shell(rt: RuntimeState) {
         scrimColor = if (Oc.almost) androidx.compose.ui.graphics.Color.Transparent else androidx.compose.material3.DrawerDefaults.scrimColor,
         // the swipe opens the drawer only on the home screen and in a chat (elsewhere it would fight with
         // scrolling, pages and back); while a finger is on the mascot it doesn't either: it's being petted and pulled
-        gesturesEnabled = !wide && (drawer.isOpen || (drawerSwipe(nav.current) && !app.ocmobile.ui.components.MascotGrab.held)),
+        gesturesEnabled = !wide && (drawer.isOpen || (!Oc.almost && drawerSwipe(nav.current) && !app.ocmobile.ui.components.MascotGrab.held)),
         drawerContent = {
             if (!wide) ModalDrawerSheet(drawerContainerColor = c.bg, drawerShape = RectangleShape, windowInsets = WindowInsets(0), modifier = Modifier.fillMaxWidth(drawerWidth).then(
                 if (!Oc.almost) Modifier.graphicsLayer { translationX = -menuBack.value }
@@ -347,7 +351,9 @@ private fun Shell(rt: RuntimeState) {
                     // lay over the screen and took its taps (the menu button opened a chat from it)
                     val p = drawerProgress()
                     val q = p * (1f - menuBack.value / sheetW.coerceAtLeast(1f))
-                    if (p > 0f) translationX = sheetW * (1f - p) - 24.dp.toPx() * (1f - q)
+                    // brought back over Material's own offset, so it also stands in place while pulled by hand
+                    val off = drawer.currentOffset.takeIf { !it.isNaN() } ?: if (drawer.isOpen) 0f else -sheetW
+                    if (p > 0f) translationX = -off - 24.dp.toPx() * (1f - q)
                     alpha = q
                     if (android.os.Build.VERSION.SDK_INT >= 31 && q < 0.999f) {
                         val r = 18.dp.toPx() * (1f - q)
@@ -360,8 +366,36 @@ private fun Shell(rt: RuntimeState) {
         },
     ) {
         val shrink = !Oc.almost
+        val pullable = Oc.almost && !wide && !drawer.isOpen && drawerSwipe(nav.current)
         Box(
-            Modifier.fillMaxSize().onSizeChanged { screenW = it.width.toFloat() }.graphicsLayer {
+            Modifier.fillMaxSize().onSizeChanged { screenW = it.width.toFloat() }.then(
+                if (!pullable) Modifier else Modifier.pointerInput(nav.current) {
+                    val vt = androidx.compose.ui.input.pointer.util.VelocityTracker()
+                    // 60% of the width brings it all the way; let go past a fifth, or flick, and it opens
+                    val span = { (screenW * 0.6f).coerceAtLeast(1f) }
+                    detectHorizontalDragGestures(
+                        onDragStart = { vt.resetTracking() },
+                        onDragEnd = {
+                            val v = vt.calculateVelocity().x
+                            scope.launch {
+                                if (pull.value > 0.2f || v > 350.dp.toPx()) {
+                                    pull.animateTo(1f, tween(Mo.SMALL, easing = Mo.Out))
+                                    drawer.snapTo(DrawerValue.Open)
+                                } else pull.animateTo(0f, tween(Mo.SMALL, easing = Mo.Out))
+                                pull.snapTo(0f)
+                            }
+                        },
+                        onDragCancel = { scope.launch { pull.animateTo(0f, tween(Mo.SMALL, easing = Mo.Out)) } },
+                    ) { change, dx ->
+                        if (app.ocmobile.ui.components.MascotGrab.held) return@detectHorizontalDragGestures
+                        // only a pull to the right starts it; back to the left takes it in again
+                        if (pull.value == 0f && dx < 0f) return@detectHorizontalDragGestures
+                        change.consume()
+                        vt.addPosition(change.uptimeMillis, change.position)
+                        scope.launch { pull.snapTo((pull.value + dx / span()).coerceIn(0f, 1f)) }
+                    }
+                },
+            ).graphicsLayer {
                 val p = drawerProgress()
                 if (p > 0f && !shrink) {
                     // cl0udly, as ChatGPT: the screen stays where it is and goes out of focus and dark under the menu

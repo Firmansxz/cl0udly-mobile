@@ -51,6 +51,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -493,32 +495,32 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                                 onDismiss = { menu = false },
                                 items = listOfNotNull(
                                     // asked for by people: a fresh chat in one tap, set apart at the top
-                                    MenuItem("New chat", Ic.Plus, lead = true) { nav.root(app.ocmobile.ui.Route.Home) },
-                                    MenuItem("Rename", Ic.Edit) { rename = true },
-                                    MenuItem(if (id in pinned) "Unpin" else "Pin", Ic.Pin) { Graph.prefs.togglePin(id) },
+                                    MenuItem("New chat", Ic.Plus, group = QUICK) { nav.root(app.ocmobile.ui.Route.Home) },
+                                    MenuItem("Rename", Ic.Edit, group = QUICK) { rename = true },
+                                    MenuItem(if (id in pinned) "Unpin" else "Pin", Ic.Pin, group = QUICK) { Graph.prefs.togglePin(id) },
                                     if (!Graph.prefs.memoryEnabled) null else Graph.prefs.memoryOn(id).let { on ->
-                                        MenuItem(if (on) "Turn off memory here" else "Turn on memory here", Ic.Sparkle) {
+                                        MenuItem(if (on) "Turn off memory here" else "Turn on memory here", Ic.Sparkle, group = MORE) {
                                             hub.setChatMemory(id, !on)
                                             hub.toasts.tryEmit(if (!on) "Memory is on in this chat" else "This chat won't read or save memory")
                                         }
                                     },
                                     if (Chapters.of(id).none { ch -> chat.messages.any { it.id == ch.messageId } }) null else MenuItem("Chapters", Ic.Menu) { showChapters = true },
                                     MenuItem(if (Graph.prefs.replyCards) "Replies without sections" else "Split replies into sections", Ic.Sections) { Graph.prefs.replyCards = !Graph.prefs.replyCards },
-                                    MenuItem("Timeline", Ic.Clock) { showTimeline = true },
+                                    MenuItem("Timeline", Ic.Clock, group = MORE) { showTimeline = true },
                                     if (Graph.devices.isRemote || chat.directory.isNullOrBlank()) null else MenuItem("Git", Ic.Branch) { showGit = true },
                                     MenuItem("Changes", Ic.Diff) { showDiff = true },
                                     MenuItem("Files", Ic.File) { showFiles = true },
-                                    MenuItem("Fork", Ic.Branch) { scope.launch { runCatching { Graph.api.forkSession(id, chat.directory, null) }.getOrNull()?.let { nav.openChat(it.id) } } },
-                                    MenuItem("Compact context", Ic.Scroll) { scope.launch { runCatching { Graph.api.summarize(id, chat.directory, Graph.prefs.providerId, Graph.prefs.modelId) } } },
+                                    MenuItem("Fork", Ic.Branch, group = MORE) { scope.launch { runCatching { Graph.api.forkSession(id, chat.directory, null) }.getOrNull()?.let { nav.openChat(it.id) } } },
+                                    MenuItem("Compact context", Ic.Scroll, group = MORE) { scope.launch { runCatching { Graph.api.summarize(id, chat.directory, Graph.prefs.providerId, Graph.prefs.modelId) } } },
                                     // asked for by people: save what matters now, before leaving the chat, not only when the agent decides to
                                     if (!Graph.prefs.memoryEnabled || !Graph.prefs.memoryOn(id)) null else MenuItem("Save to memory", Ic.Sparkle) {
                                         scope.launch { runCatching { hub.send(ctx, id, app.ocmobile.data.I18n.t("Update my memory from this conversation: save what is lasting and worth remembering about me and my projects, briefly. Don't save what is already there."), emptyList()) } }
                                     },
-                                    if (Graph.devices.isRemote || !Graph.paths.localSupported) null else MenuItem("Restart server", Ic.Refresh) {
+                                    if (Graph.devices.isRemote || !Graph.paths.localSupported) null else MenuItem("Restart server", Ic.Refresh, group = MORE) {
                                         scope.launch { Graph.runtime.stopServer(); kotlinx.coroutines.delay(1200); Graph.runtime.startServer() }
                                         hub.toasts.tryEmit("Restarting the server…")
                                     },
-                                    MenuItem("Archive", Ic.Archive) { scope.launch { runCatching { Graph.api.archiveSession(id, chat.directory) }; nav.pop() } },
+                                    MenuItem("Archive", Ic.Archive, group = MORE) { scope.launch { runCatching { Graph.api.archiveSession(id, chat.directory) }; nav.pop() } },
                                     MenuItem("Delete", Ic.Trash, danger = true) { confirmDelete = true },
                                 ),
                             )
@@ -825,15 +827,27 @@ private fun workKind(m: app.ocmobile.data.ChatMessage?): app.ocmobile.ui.compone
 /** How much bigger the chat's text is than the rest of the app: 18 sp × 0.88 (the default text size) × 1.1 ≈ Kimi's 17.4 sp. */
 private const val CHAT_TEXT = 1.1f
 
-private class MenuItem(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val danger: Boolean = false, val lead: Boolean = false, val act: () -> Unit)
+private const val QUICK = 0
+private const val MAIN = 1
+private const val MORE = 2
 
-/** The chat's menu: a card floating under the three dots, the chat showing just a little through it. */
+private class MenuItem(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val danger: Boolean = false, val group: Int = MAIN, val act: () -> Unit)
+
+/**
+ * The chat's menu, kept short: three quick actions as small tiles on top, the everyday ones as a list,
+ * the rest behind "More" that opens in place, and Delete apart at the bottom.
+ */
 @Composable
 private fun ChatMenu(onDismiss: () -> Unit, items: List<MenuItem>) {
     val c = Oc.c
     val dens = androidx.compose.ui.platform.LocalDensity.current
     val shown = remember { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } }
-    val shape = RoundedCornerShape(22.dp)
+    var more by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(20.dp)
+    val quick = items.filter { it.group == QUICK }
+    val main = items.filter { it.group == MAIN && !it.danger }
+    val rest = items.filter { it.group == MORE }
+    val danger = items.filter { it.danger }
     androidx.compose.ui.window.Popup(
         alignment = Alignment.TopEnd,
         offset = with(dens) { androidx.compose.ui.unit.IntOffset(0, 56.dp.roundToPx()) },
@@ -847,36 +861,62 @@ private fun ChatMenu(onDismiss: () -> Unit, items: List<MenuItem>) {
                 androidx.compose.animation.scaleIn(androidx.compose.animation.core.spring(0.78f, 1100f), initialScale = 0.8f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)),
         ) {
             Column(
-                Modifier.padding(end = 4.dp).width(260.dp).clip(shape).background(c.surface.copy(alpha = 0.94f))
-                    .border(1.dp, c.border, shape).padding(vertical = 8.dp),
+                Modifier.padding(end = 4.dp).width(232.dp).clip(shape).background(c.surface.copy(alpha = 0.96f))
+                    .border(1.dp, c.border, shape).heightIn(max = 560.dp).verticalScroll(rememberScrollState()).padding(6.dp),
             ) {
-                items.forEach { item ->
-                    if (item.lead) {
-                        // the main action: set apart by a faint fill and a line under it, not by shouting
-                        Row(
-                            Modifier.padding(horizontal = 8.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.text.copy(alpha = 0.06f))
-                                .tap(scale = 0.98f) { onDismiss(); item.act() }.padding(horizontal = 14.dp, vertical = 13.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Ico(item.icon, tint = c.text, size = 22.dp)
-                            Spacer(Modifier.width(20.dp))
-                            Txt(item.label, size = 17.sp, color = c.text, weight = androidx.compose.ui.text.font.FontWeight.Medium, maxLines = 1)
+                if (quick.isNotEmpty()) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        quick.forEach { item ->
+                            Column(
+                                Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(c.text.copy(alpha = 0.05f))
+                                    .tap(scale = 0.96f) { onDismiss(); item.act() }.padding(vertical = 10.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                Ico(item.icon, tint = c.text, size = 20.dp)
+                                Spacer(Modifier.height(5.dp))
+                                Txt(item.label, size = 12.sp, color = c.textDim, maxLines = 1)
+                            }
                         }
-                        Box(Modifier.padding(top = 8.dp).fillMaxWidth().height(1.dp).background(c.border))
-                        return@forEach
                     }
-                    val col = if (item.danger) c.danger else c.text
+                    Spacer(Modifier.height(4.dp))
+                }
+                main.forEach { MenuRow(it, onDismiss) }
+                if (rest.isNotEmpty()) {
+                    val turn by androidx.compose.animation.core.animateFloatAsState(if (more) 90f else 0f, tween(Mo.SMALL, easing = Mo.Out), label = "more")
                     Row(
-                        Modifier.fillMaxWidth().clickable { onDismiss(); item.act() }.padding(horizontal = 22.dp, vertical = 14.dp),
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { more = !more }.padding(horizontal = 12.dp, vertical = 11.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Ico(item.icon, tint = col, size = 22.dp)
-                        Spacer(Modifier.width(20.dp))
-                        Txt(item.label, size = 17.sp, color = col, maxLines = 1)
+                        Ico(Ic.More, tint = c.textDim, size = 19.dp)
+                        Spacer(Modifier.width(14.dp))
+                        Txt("More", Modifier.weight(1f), size = 15.sp, color = c.textDim, maxLines = 1)
+                        Ico(Ic.ChevronRight, tint = c.textDim, size = 16.dp, modifier = Modifier.rotate(turn))
                     }
+                    androidx.compose.animation.AnimatedVisibility(
+                        more,
+                        enter = androidx.compose.animation.expandVertically(tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.fadeIn(tween(Mo.SMALL)),
+                        exit = androidx.compose.animation.shrinkVertically(tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.fadeOut(tween(Mo.TAP)),
+                    ) { Column(Modifier.padding(start = 10.dp)) { rest.forEach { MenuRow(it, onDismiss) } } }
+                }
+                if (danger.isNotEmpty()) {
+                    Box(Modifier.padding(horizontal = 8.dp, vertical = 4.dp).fillMaxWidth().height(1.dp).background(c.border))
+                    danger.forEach { MenuRow(it, onDismiss) }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun MenuRow(item: MenuItem, onDismiss: () -> Unit) {
+    val col = if (item.danger) Oc.c.danger else Oc.c.text
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onDismiss(); item.act() }.padding(horizontal = 12.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Ico(item.icon, tint = col, size = 19.dp)
+        Spacer(Modifier.width(14.dp))
+        Txt(item.label, size = 15.sp, color = col, maxLines = 1)
     }
 }
 
