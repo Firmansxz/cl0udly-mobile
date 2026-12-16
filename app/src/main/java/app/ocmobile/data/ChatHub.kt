@@ -439,7 +439,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             val memory = if (prefs.memoryOn(sessionId) && !Graph.devices.isRemote) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Memory.systemBlock() } else null
             api.promptAsync(
                 sessionId, dir, parts, mega?.provider ?: prefs.providerId, mega?.model ?: prefs.modelId, prefs.agent, if (mega?.model != null) "" else prefs.variant,
-                listOfNotNull(Persona.instruction().takeUnless { Instructions.replacesPersona() }, Instructions.block(), app.ocmobile.runtime.Toolbox.instruction(), team, anon, memory, mega?.system, PLAN_INSTRUCTION, ASK_INSTRUCTION, Plot.INSTRUCTION, app.ocmobile.ui.components.Charts.INSTRUCTION).joinToString("\n\n").ifBlank { null },
+                listOfNotNull(Persona.instruction().takeUnless { Instructions.replacesPersona() }, Instructions.block(), app.ocmobile.runtime.Toolbox.instruction(), team, anon, memory, mega?.system, PLAN_INSTRUCTION, SECTIONS_INSTRUCTION.takeIf { prefs.replyCards }, ASK_INSTRUCTION, Plot.INSTRUCTION, app.ocmobile.ui.components.Charts.INSTRUCTION).joinToString("\n\n").ifBlank { null },
             )
             if (!internal) {
                 val replies = chat(sessionId).messages.count { !it.info.isUser }
@@ -664,6 +664,9 @@ internal const val ASK_INSTRUCTION = "When the request leaves a real choice open
     "their own answer. Ask everything you need in one go, then carry on. Don't ask about what you can find out yourself, " + // i18n-ignore
     "about small details, or for permission to continue." // i18n-ignore
 
+// "Replies with sections" on: the app frames each part that starts with a heading as a card of its own, so
+// the agent has to write those headings; without them the reply stayed one plain block (reported in the chat)
+private const val SECTIONS_INSTRUCTION = "Replies are shown with sections: every part that starts with a Markdown heading (## Heading) becomes its own card. When a reply has more than one part (steps, options, a summary and details), start each part with a short ## heading in the user's language. A short answer of a few sentences needs no heading." // i18n-ignore
 /** The user sees the todo list as a "Progress" card over their input, so the agent keeps one for real work. */
 internal const val PLAN_INSTRUCTION = "For a task with three or more steps, keep a plan with the todowrite tool: write the steps " + // i18n-ignore
     "(short, in the user's language), then start on the first one right away in the same reply and work through all of them " + // i18n-ignore

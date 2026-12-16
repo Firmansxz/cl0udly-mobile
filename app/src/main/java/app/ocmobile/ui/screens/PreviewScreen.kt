@@ -102,7 +102,7 @@ fun PreviewScreen(url: String, sessionId: String?, nav: Nav) {
         })
         // a thin line that fills as the page loads, then becomes the usual divider
         Box(Modifier.fillMaxWidth().height(2.dp).background(c.border)) {
-            if (loading) Box(Modifier.fillMaxWidth((progress.coerceIn(8, 100)) / 100f).height(2.dp).background(c.accent))
+            if (loading) Box(Modifier.fillMaxWidth((progress.coerceIn(8, 100)) / 100f).height(2.dp).background(c.text))
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             AndroidView(
@@ -181,7 +181,7 @@ fun PreviewScreen(url: String, sessionId: String?, nav: Nav) {
             IconBtn(Ic.Share, { runCatching { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, web?.url ?: url), null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }, iconSize = 21.dp)
         }
         if (sessionId != null && !browsing) Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(8.dp).clip(CircleShape).background(if (reloads > 0) c.ok else c.textDim))
+            Box(Modifier.size(8.dp).clip(CircleShape).background(if (reloads > 0) c.text else c.textDim))
             Spacer(Modifier.size(8.dp))
             Txt(if (reloads > 0) "Live, reloaded $reloads×" else "Live, reloads when OpenCode edits files", Modifier.weight(1f), size = 13.sp, color = c.textDim, maxLines = 1)
             // one button: ask the agent to publish the site and send the link
