@@ -24,6 +24,10 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -109,11 +113,7 @@ fun StorageScreen(nav: Nav) {
         TopBar("Storage", left = { IconBtn(Ic.Back, { nav.pop() }) })
         val m = map
         if (m == null) {
-            Column(Modifier.padding(24.dp)) {
-                Txt("Counting…", size = 15.sp, color = c.textDim)
-                Spacer(Modifier.height(16.dp))
-                Skeleton(lines = 6, height = 18.dp)
-            }
+            Counting()
             return@Column
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
@@ -177,6 +177,38 @@ fun StorageScreen(nav: Nav) {
             ask = null; clear(p.key)
         }, danger = p.key == "undo" || p.key == "uploads") {
             Txt(p.note, size = 15.sp, color = c.textDim, lineHeight = 21.sp)
+        }
+    }
+}
+
+/**
+ * While the phone is measured: the number of files looked at so far, rolling up digit by digit like an old
+ * counter, so the wait shows that something is happening and how much there is.
+ */
+@Composable
+private fun Counting() {
+    val c = Oc.c
+    val start = remember { app.ocmobile.runtime.Storage.seen }
+    var n by remember { mutableStateOf(0L) }
+    LaunchedEffect(Unit) { while (true) { n = app.ocmobile.runtime.Storage.seen - start; kotlinx.coroutines.delay(90) } }
+    Column(Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
+        Row {
+            "%,d".format(n).replace(',', ' ').forEachIndexed { i, ch ->
+                // each digit rolls on its own: the last ones spin, the first ones move now and then
+                androidx.compose.animation.AnimatedContent(ch, label = "digit$i", transitionSpec = {
+                    (androidx.compose.animation.slideInVertically(tween(Mo.SMALL, easing = Mo.Out)) { it / 2 } + androidx.compose.animation.fadeIn(tween(Mo.TAP))) togetherWith
+                        (androidx.compose.animation.slideOutVertically(tween(Mo.SMALL, easing = Mo.Out)) { -it / 2 } + androidx.compose.animation.fadeOut(tween(Mo.TAP)))
+                }) { d -> Txt(d.toString(), size = 40.sp, weight = FontWeight.SemiBold, family = Oc.mono, raw = true) }
+            }
+        }
+        Txt("files looked through", size = 15.sp, color = c.textDim)
+        Spacer(Modifier.height(18.dp))
+        // the bar runs as a short ink stroke going back and forth until the real one takes its place
+        val run = androidx.compose.animation.core.rememberInfiniteTransition(label = "count")
+        val x by run.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(tween(1100, easing = Mo.Out), androidx.compose.animation.core.RepeatMode.Reverse), label = "x")
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().height(12.dp).clip(CircleShape).background(c.surface)) {
+            val w = maxWidth * 0.28f
+            Box(Modifier.offset(x = (maxWidth - w) * x).width(w).fillMaxHeight().clip(CircleShape).background(c.text.copy(alpha = 0.5f)))
         }
     }
 }

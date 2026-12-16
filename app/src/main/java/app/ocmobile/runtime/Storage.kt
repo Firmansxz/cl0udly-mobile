@@ -193,12 +193,15 @@ object Storage {
     }
 
     /** Bytes under [f] without following links: the rootfs is full of them, and proot's hard links are links too. */
+    /** Files looked at so far, across every walk: the Storage screen counts them up while it waits. */
+    @Volatile var seen = 0L
+
     fun size(f: File): Long {
         if (!f.exists()) return 0
         var n = 0L
         runCatching {
             Files.walkFileTree(f.toPath(), object : SimpleFileVisitor<Path>() {
-                override fun visitFile(file: Path, a: BasicFileAttributes): FileVisitResult { if (a.isRegularFile) n += a.size(); return FileVisitResult.CONTINUE }
+                override fun visitFile(file: Path, a: BasicFileAttributes): FileVisitResult { if (a.isRegularFile) n += a.size(); seen++; return FileVisitResult.CONTINUE }
                 override fun visitFileFailed(file: Path, e: IOException) = FileVisitResult.CONTINUE
             })
         }

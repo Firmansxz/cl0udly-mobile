@@ -2189,3 +2189,4 @@ exit code	退出码
 The terminal works with the local server on this phone.	终端使用这台手机上的本地服务器。
 Ubuntu on this phone. Type a command below: ls, git status, python3 script.py	这台手机上的 Ubuntu。在下方输入命令：ls、git status、python3 script.py
 Last command	上一条命令
+files looked through	个文件已查看
