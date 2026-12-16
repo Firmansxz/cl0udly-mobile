@@ -252,9 +252,20 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
         if (app.ocmobile.data.Rewind.warning(app.ocmobile.data.Rewind.risk(chat.messages.toList(), m.id), editing = true).isEmpty()) startEdit(m)
         else rewindAsk = m to true
     }
-    fun retry(m: ChatMessage) {
+    fun retry(m: ChatMessage, effort: String? = null) {
         val parent = chat.messages.firstOrNull { it.id == m.info.parentID } ?: return
-        scope.launch { runCatching { hub.edit(ctx, id, parent, userText(parent), emptyList()) }.onFailure { hub.toasts.tryEmit(it.message ?: "Retry failed") } }
+        scope.launch {
+            // "with deeper thinking": this one answer goes at the model's deepest level, the chosen level stays
+            val was = Graph.prefs.variant
+            if (effort != null) Graph.prefs.variant = effort
+            try { runCatching { hub.edit(ctx, id, parent, userText(parent), emptyList()) }.onFailure { hub.toasts.tryEmit(it.message ?: "Retry failed") } }
+            finally { if (effort != null) Graph.prefs.variant = was }
+        }
+    }
+    /** The model's deepest thinking level when it has one above the level in use, as in ChatGPT's "Use Thinking". */
+    fun deeper(): String? {
+        val have = Graph.catalog.model(Graph.prefs.providerId, Graph.prefs.modelId)?.variantNames.orEmpty()
+        return listOf("max", "xhigh", "high").firstOrNull { it in have }?.takeIf { it != Graph.prefs.variant }
     }
 
     // links to environment files (/root/…) open as files, the rest as usual
@@ -642,6 +653,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             onSelect = { selectText = messageText(m) },
             onEdit = if (m.info.isUser) ({ beginEdit(m) }) else null,
             onRetry = if (!m.info.isUser) ({ retry(m) }) else null,
+            onRetryDeeper = if (!m.info.isUser && !busy) deeper()?.let { e -> { retry(m, e) } } else null,
             onUndo = if (!m.info.isUser && !Graph.devices.isRemote) ({ rewindAsk = m to false }) else null,
             // the copy keeps everything up to and including this message
             onFork = {
@@ -861,7 +873,7 @@ private fun ChatMenu(onDismiss: () -> Unit, items: List<MenuItem>) {
                 androidx.compose.animation.scaleIn(androidx.compose.animation.core.spring(0.78f, 1100f), initialScale = 0.8f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)),
         ) {
             Column(
-                Modifier.padding(end = 4.dp).width(232.dp).clip(shape).background(c.surface.copy(alpha = 0.96f))
+                Modifier.padding(end = 4.dp).width(256.dp).clip(shape).background(c.surface)
                     .border(1.dp, c.border, shape).heightIn(max = 560.dp).verticalScroll(rememberScrollState()).padding(6.dp),
             ) {
                 if (quick.isNotEmpty()) {
@@ -874,7 +886,12 @@ private fun ChatMenu(onDismiss: () -> Unit, items: List<MenuItem>) {
                             ) {
                                 Ico(item.icon, tint = c.text, size = 20.dp)
                                 Spacer(Modifier.height(5.dp))
-                                Txt(item.label, size = 12.sp, color = c.textDim, maxLines = 1)
+                                // a long word ("Переименовать") gets a little smaller instead of cut with "…"
+                                androidx.compose.foundation.text.BasicText(
+                                    app.ocmobile.data.I18n.t(item.label), Modifier.padding(horizontal = 2.dp), maxLines = 1,
+                                    style = androidx.compose.ui.text.TextStyle(color = c.textDim, fontSize = 12.sp, fontFamily = Oc.body),
+                                    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp, stepSize = 0.5.sp),
+                                )
                             }
                         }
                     }
@@ -887,9 +904,9 @@ private fun ChatMenu(onDismiss: () -> Unit, items: List<MenuItem>) {
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { more = !more }.padding(horizontal = 12.dp, vertical = 11.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Ico(Ic.More, tint = c.textDim, size = 19.dp)
+                        Ico(Ic.More, tint = c.text, size = 19.dp)
                         Spacer(Modifier.width(14.dp))
-                        Txt("More", Modifier.weight(1f), size = 15.sp, color = c.textDim, maxLines = 1)
+                        Txt("More", Modifier.weight(1f), size = 15.sp, maxLines = 1)
                         Ico(Ic.ChevronRight, tint = c.textDim, size = 16.dp, modifier = Modifier.rotate(turn))
                     }
                     androidx.compose.animation.AnimatedVisibility(

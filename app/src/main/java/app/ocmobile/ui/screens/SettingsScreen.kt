@@ -149,7 +149,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
             }
             app.ocmobile.ui.components.SectionLabel("App")
             SettingsGroup(Modifier.riseIn(3)) {
-                SettingsRow("Capabilities", subtitle = listOfNotNull("Memory".takeIf { prefs.memoryEnabled }, modelLabel.takeIf { it.isNotBlank() }).joinToString(", "), icon = Ic.Sliders, onClick = { nav.push(Route.Capabilities) })
+                SettingsRow("Capabilities", subtitle = listOfNotNull(app.ocmobile.data.I18n.t("Memory").takeIf { prefs.memoryEnabled }, modelLabel.takeIf { it.isNotBlank() }).joinToString(", "), icon = Ic.Sliders, onClick = { nav.push(Route.Capabilities) })
                 SettingsRow("Permissions", subtitle = mapOf("ask" to "Ask", "edits" to "Auto-edit", "auto" to "Auto")[prefs.permissionMode], icon = Ic.Shield, onClick = { nav.push(Route.PermissionsCfg) })
                 SettingsRow("Phone tools", subtitle = if (prefs.phoneTools) "OpenCode can act on this phone" else "Off", icon = Ic.Phone, onClick = { nav.push(Route.PhoneTools) })
                 SettingsRow("Connectors", subtitle = "MCP servers", icon = Ic.Puzzle, onClick = { nav.push(Route.Connectors) })

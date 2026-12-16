@@ -1492,7 +1492,7 @@ or edit a text	ou edite um texto
 or not to deploy?	eis a questão.
 or paste the key here	ou cole a chave aqui
 push to main.	dá push na main.
-read a file	ler um arquivo
+read a file	leu um arquivo
 read only	somente leitura
 reading files	lendo arquivos
 ready for your next idea.	pronto pra sua próxima ideia.
@@ -2194,3 +2194,16 @@ ChatGPT, Claude, Copilot and Go limits are read from the plan itself	Os limites 
 files looked through	arquivos verificados
 Add a computer	Adicionar computador
 offline	offline
+thought	pensou
+asked a helper	chamou um ajudante
+ran a command	executou um comando
+searched once	pesquisou uma vez
+browsed a page	abriu uma página
+used a tool	usou uma ferramenta
+1 reply	1 resposta
+connected	conectado
+failed	falhou
+disabled	desativado
+needs auth	precisa entrar
+unknown	desconhecido
+Retry with deeper thinking	Pensar mais a fundo

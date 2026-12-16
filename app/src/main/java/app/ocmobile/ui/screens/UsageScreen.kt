@@ -52,15 +52,18 @@ import app.ocmobile.ui.theme.Oc
 import kotlinx.coroutines.launch
 
 private fun resetText(w: UsageWindow): String {
+    // a plan's window with nothing spent hasn't started: ChatGPT reports a full 5 hours ahead every time it's asked
+    if (w.official && w.percent <= 0.0) return "No usage in this window"
     val at = w.resetAt ?: return "No usage in this window"
     val ms = at - System.currentTimeMillis()
     if (ms <= 0) return "Resetting now"
     val min = ms / 60_000
-    return "Frees up in " + when {
+    // the time is translated first: the "Frees up in …" line alone left "4 hr 59 min" in English
+    return "Frees up in " + app.ocmobile.data.I18n.t(when {
         min < 60 -> "$min min"
         min < 60 * 48 -> "${min / 60} hr ${min % 60} min"
         else -> "${min / 1440} d ${(min % 1440) / 60} hr"
-    }
+    })
 }
 
 private fun money(x: Double) = app.ocmobile.ui.components.Fmt.money(x)
@@ -122,7 +125,7 @@ private fun UsageHero(snap: app.ocmobile.data.UsageSnapshot) {
                         Box(Modifier.padding(top = 6.dp).size(8.dp).clip(Oc.round(4.dp)).background(tint(w, a)))
                         Spacer(Modifier.width(8.dp))
                         Column {
-                            Txt("$name  " + (app.ocmobile.ui.components.Fmt.spent(w, " / ") ?: app.ocmobile.ui.components.Fmt.percent(w.percent)), size = 14.sp)
+                            Txt(app.ocmobile.data.I18n.t(name) + "  " + (app.ocmobile.ui.components.Fmt.spent(w, " / ") ?: app.ocmobile.ui.components.Fmt.percent(w.percent)), size = 14.sp)
                             Txt(resetText(w), size = 12.sp, color = c.textDim)
                         }
                     }
@@ -184,7 +187,7 @@ fun UsageScreen(nav: Nav) {
                 SettingsGroup {
                     snap.byModel.take(12).forEach { m ->
                         SettingsRow(
-                            title = m.model.ifBlank { "unknown" }, subtitle = "${m.provider}, ${app.ocmobile.ui.components.Fmt.count(m.messages.toLong(), "reply", "replies")}, ${app.ocmobile.ui.components.Fmt.tokens(m.tokens)} tokens",
+                            title = m.model.ifBlank { "unknown" }, subtitle = "${m.provider}, ${app.ocmobile.data.I18n.t(app.ocmobile.ui.components.Fmt.count(m.messages.toLong(), "reply", "replies"))}, ${app.ocmobile.data.I18n.t(app.ocmobile.ui.components.Fmt.tokens(m.tokens) + " tokens")}",
                             trailing = {
                                 Column(horizontalAlignment = Alignment.End) {
                                     Txt("≈ " + money(m.cost), size = 17.sp)

@@ -135,7 +135,7 @@ fun Heading(text: String, modifier: Modifier = Modifier, size: TextUnit = 26.sp,
 @Composable
 fun Ico(v: ImageVector, modifier: Modifier = Modifier, tint: Color = Oc.c.text, size: Dp = 24.dp, contentDescription: String? = null) {
     androidx.compose.foundation.Image(
-        imageVector = if (Winter.icons) app.ocmobile.ui.theme.IcWinter.of(v) else v, contentDescription = contentDescription, modifier = modifier.size(size),
+        imageVector = if (Winter.icons) app.ocmobile.ui.theme.IcWinter.of(v) else v, contentDescription = contentDescription?.let { app.ocmobile.data.I18n.t(it) }, modifier = modifier.size(size),
         colorFilter = ColorFilter.tint(tint),
     )
 }

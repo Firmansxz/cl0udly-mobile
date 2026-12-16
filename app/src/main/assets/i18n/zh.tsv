@@ -1492,7 +1492,7 @@ or edit a text	或编辑一段文字
 or not to deploy?	还是不部署？
 or paste the key here	或在这里粘贴密钥
 push to main.	推送到 main。
-read a file	读取文件
+read a file	读取了文件
 read only	只读
 reading files	读取文件
 ready for your next idea.	准备好迎接你的下一个想法。
@@ -2192,3 +2192,16 @@ Last command	上一条命令
 files looked through	个文件已查看
 Add a computer	添加电脑
 offline	离线
+thought	思考了
+asked a helper	请了一个助手
+ran a command	运行了一条命令
+searched once	搜索了一次
+browsed a page	打开了一个网页
+used a tool	使用了一个工具
+1 reply	1 条回复
+connected	已连接
+failed	失败
+disabled	已停用
+needs auth	需要登录
+unknown	未知
+Retry with deeper thinking	深入思考

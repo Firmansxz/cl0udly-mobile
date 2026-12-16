@@ -182,3 +182,18 @@ Clear undo history \((.+)\)	Hapus riwayat urung ($1)
 (.+), from (\S+)	$1, dari $2
 (.+), estimated	$1, perkiraan
 (.+), no limits to show	$1, tanpa batas
+asked (\d+) helpers	memanggil $1 pembantu
+ran (\d+) commands	menjalankan $1 perintah
+read (\d+) files	membaca $1 file
+edited (\d+) files	mengedit $1 file
+searched (\d+) times	mencari $1 kali
+browsed (\d+) pages	membuka $1 halaman
+used (\d+) tools	memakai $1 alat
+(\d+) failed	$1 gagal
+(\d+) replies	$1 balasan
+(\S+) tokens	$1 token
+(\d+)m	$1 mnt
+(\d+)h	$1 j
+(\d+)d	$1 h
+(\d+) shelves	$1 rak
+Connected, (\d+) tools	Terhubung, $1 alat

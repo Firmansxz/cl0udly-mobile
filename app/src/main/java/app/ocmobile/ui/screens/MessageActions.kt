@@ -67,6 +67,7 @@ fun MessageActionsSheet(
     sessionId: String? = null,
     onQuote: ((String) -> Unit)? = null,
     onUndo: (() -> Unit)? = null,
+    onRetryDeeper: (() -> Unit)? = null,
 ) {
     val ctx = LocalContext.current
     val clip = LocalClipboardManager.current
@@ -89,6 +90,7 @@ fun MessageActionsSheet(
         }
         onEdit?.let { add(FloatItem("Edit", Ic.Edit, act = it)) }
         onRetry?.let { add(FloatItem("Retry", Ic.Refresh, act = it)) }
+        onRetryDeeper?.let { add(FloatItem("Retry with deeper thinking", Ic.Sparkle, act = it)) }
         onUndo?.let { add(FloatItem("Undo from here", Ic.Undo, act = it)) }
         add(FloatItem("Fork from here", Ic.Branch, act = onFork))
         if (text.isNotBlank()) add(FloatItem("Share", Ic.Share) {

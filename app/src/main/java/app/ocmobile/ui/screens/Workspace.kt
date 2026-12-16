@@ -132,17 +132,19 @@ fun StorageScreen(nav: Nav) {
                     ) {
                         Box(Modifier.size(10.dp).clip(CircleShape).background(c.text.copy(alpha = shade(i))))
                         Spacer(Modifier.width(14.dp))
+                        // the name gets the whole width (it was cut to "Прикреплённые ф…" next to its size);
+                        // the size stands on the right, over the Clear button
                         Column(Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Txt(p.title, Modifier.weight(1f, fill = false), size = 17.sp, maxLines = 1)
-                                Spacer(Modifier.width(8.dp))
-                                Txt(size(p.bytes), size = 15.sp, color = c.textDim, raw = true)
-                            }
+                            Txt(p.title, size = 17.sp, maxLines = 2, lineHeight = 22.sp)
                             Txt(p.note, size = 13.sp, color = c.textDim, lineHeight = 18.sp, modifier = Modifier.padding(top = 2.dp))
                         }
-                        if (p.clearable && p.bytes > 1_000_000) {
-                            Spacer(Modifier.width(10.dp))
-                            SmallButton(if (busy == p.key) "Clearing…" else "Clear", { if (busy == null) ask = p })
+                        Spacer(Modifier.width(10.dp))
+                        Column(horizontalAlignment = Alignment.End) {
+                            Txt(size(p.bytes), size = 15.sp, color = c.textDim, raw = true, maxLines = 1)
+                            if (p.clearable && p.bytes > 1_000_000) {
+                                Spacer(Modifier.height(8.dp))
+                                SmallButton(if (busy == p.key) "Clearing…" else "Clear", { if (busy == null) ask = p })
+                            }
                         }
                     }
                 }

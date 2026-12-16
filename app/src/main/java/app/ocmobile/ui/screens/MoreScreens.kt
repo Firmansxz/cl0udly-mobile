@@ -96,7 +96,7 @@ fun ConnectorsScreen(nav: Nav) {
                     s.forEach { (name, v) ->
                         val st = (v as? JsonObject)?.str("status") ?: "unknown"
                         val on = st == "connected"
-                        SettingsRow(name, subtitle = (v as? JsonObject)?.str("error") ?: st.replace('_', ' '), icon = Ic.Puzzle, trailing = {
+                        SettingsRow(name, subtitle = (v as? JsonObject)?.str("error") ?: app.ocmobile.data.I18n.t(st.replace('_', ' ')), icon = Ic.Puzzle, trailing = {
                             OcSwitch(on) { want ->
                                 scope.launch { runCatching { if (want) Graph.api.mcpConnect(name) else Graph.api.mcpDisconnect(name) }; load() }
                             }

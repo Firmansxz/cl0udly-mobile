@@ -1492,7 +1492,7 @@ or edit a text	atau edit teks
 or not to deploy?	atau tidak deploy?
 or paste the key here	atau tempel kunci di sini
 push to main.	push ke main.
-read a file	baca file
+read a file	membaca file
 read only	hanya baca
 reading files	membaca file
 ready for your next idea.	siap untuk ide Anda berikutnya.
@@ -2194,3 +2194,16 @@ ChatGPT, Claude, Copilot and Go limits are read from the plan itself	Batas ChatG
 files looked through	file diperiksa
 Add a computer	Tambah komputer
 offline	offline
+thought	berpikir
+asked a helper	memanggil pembantu
+ran a command	menjalankan perintah
+searched once	mencari sekali
+browsed a page	membuka halaman
+used a tool	memakai alat
+1 reply	1 balasan
+connected	terhubung
+failed	gagal
+disabled	nonaktif
+needs auth	perlu masuk
+unknown	tidak diketahui
+Retry with deeper thinking	Pikir lebih dalam

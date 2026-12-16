@@ -182,3 +182,18 @@ Clear undo history \((.+)\)	Очистить историю отмены ($1)
 (.+), from (\S+)	$1, данные $2
 (.+), estimated	$1, примерно
 (.+), no limits to show	$1, лимитов нет
+asked (\d+) helpers	позвал помощников: $1
+ran (\d+) commands	выполнил команды: $1
+read (\d+) files	прочитал файлы: $1
+edited (\d+) files	отредактировал файлы: $1
+searched (\d+) times	поисков: $1
+browsed (\d+) pages	открыл страницы: $1
+used (\d+) tools	использовал инструменты: $1
+(\d+) failed	с ошибкой: $1
+(\d+) replies	ответов: $1
+(\S+) tokens	токенов: $1
+(\d+)m	$1 мин
+(\d+)h	$1 ч
+(\d+)d	$1 д
+(\d+) shelves	полок: $1
+Connected, (\d+) tools	Подключено, инструментов: $1

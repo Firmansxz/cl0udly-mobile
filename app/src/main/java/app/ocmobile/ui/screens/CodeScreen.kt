@@ -113,7 +113,7 @@ fun CodeScreen(nav: Nav, onMenu: () -> Unit) {
                 item { Txt("Devices", Modifier.padding(start = 8.dp, top = 8.dp), size = 14.sp, color = c.textDim) }
                 item {
                     app.ocmobile.ui.components.SettingsGroup {
-                        DeviceRow("This phone", "Local server", connected && activeId.isEmpty(), activeId.isEmpty(), Ic.Phone, { Graph.devices.select("") }, {})
+                        DeviceRow("This phone", app.ocmobile.data.I18n.t("Local server"), connected && activeId.isEmpty(), activeId.isEmpty(), Ic.Phone, { Graph.devices.select("") }, {})
                         devices.forEach { d ->
                             DeviceRow(d.name, d.url.removePrefix("http://").removePrefix("https://"), connected && activeId == d.id, activeId == d.id, Ic.Laptop, { switchTo(d) }, { deviceMenu = d }, connecting == d.id)
                         }
@@ -239,13 +239,14 @@ private fun SessionCard(s: Session, status: String?, needInput: Set<String>, que
 fun shortAgo(ms: Long): String {
     if (ms <= 0) return ""
     val d = (System.currentTimeMillis() - ms) / 1000
+    val lang = app.ocmobile.data.I18n.lang.let { if (it == "system") java.util.Locale.getDefault() else java.util.Locale(it) }
     return when {
         d < 60 -> "now"
         d < 3600 -> "${d / 60}m"
         d < 86400 -> "${d / 3600}h"
         d < 30 * 86400 -> "${d / 86400}d"
-        else -> java.text.SimpleDateFormat("d MMM", java.util.Locale.ENGLISH).format(java.util.Date(ms))
-    }
+        else -> return java.text.SimpleDateFormat("d MMM", lang).format(java.util.Date(ms))
+    }.let { app.ocmobile.data.I18n.t(it) }
 }
 
 @Composable

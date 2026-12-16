@@ -149,21 +149,23 @@ private fun richSummary(parts: List<Part>): androidx.compose.ui.text.AnnotatedSt
     return androidx.compose.ui.text.buildAnnotatedString {
         var text = base
         fun named(phrase: String, file: String, a: Int?, d: Int?) {
-            val at = text.indexOf(phrase)
+            // the phrase as the summary has it: translated, and capitalized when it opens the line
+            val said = app.ocmobile.data.I18n.t(phrase)
+            val at = text.indexOf(said).takeIf { it >= 0 } ?: text.indexOf(said.replaceFirstChar { it.uppercase() })
             if (at < 0) return
             append(text.substring(0, at))
-            append(phrase.substringBefore(" ") + " ")
+            append(text.substring(at, at + said.length).substringBeforeLast(" ") + " ")
             withStyle(androidx.compose.ui.text.SpanStyle(color = c.text)) { append(file) }
             if (a != null && a > 0) withStyle(androidx.compose.ui.text.SpanStyle(color = c.ok)) { append(" +$a") }
             if (d != null && d > 0) withStyle(androidx.compose.ui.text.SpanStyle(color = c.danger)) { append(" −$d") }
-            text = text.substring(at + phrase.length)
+            text = text.substring(at + said.length)
         }
         if (files.size == 1) {
             var a = 0; var d = 0
             touched.forEach { p -> if (p.raw.str("tool") == "write") a += p.raw.obj("state")?.obj("input")?.str("content")?.lines()?.size ?: 0 else diffCounts(p).let { (x, y) -> a += x; d += y } }
-            named(if (base.contains("edited a file")) "edited a file" else "Edited a file", files[0], a, d)
+            named("edited a file", files[0], a, d)
         }
-        if (reads.size == 1) named(if (text.contains("read a file")) "read a file" else "Read a file", reads[0], null, null)
+        if (reads.size == 1) named("read a file", reads[0], null, null)
         append(text)
     }
 }

@@ -1492,7 +1492,7 @@ or edit a text	или отредактируй текст
 or not to deploy?	или не деплоить?
 or paste the key here	или вставь ключ сюда
 push to main.	запушь в main.
-read a file	прочитай файл
+read a file	прочитал файл
 read only	только чтение
 reading files	читает файлы
 ready for your next idea.	готов к твоей следующей идее.
@@ -2194,3 +2194,16 @@ ChatGPT, Claude, Copilot and Go limits are read from the plan itself	Лимит�
 files looked through	файлов просмотрено
 Add a computer	Добавить компьютер
 offline	не в сети
+thought	подумал
+asked a helper	позвал помощника
+ran a command	выполнил команду
+searched once	поискал
+browsed a page	открыл страницу
+used a tool	использовал инструмент
+1 reply	1 ответ
+connected	подключён
+failed	ошибка
+disabled	выключен
+needs auth	нужен вход
+unknown	неизвестно
+Retry with deeper thinking	Подумать глубже

@@ -185,3 +185,18 @@ Clear undo history \((.+)\)	Limpar histórico para desfazer ($1)
 (.+), from (\S+)	$1, dados de $2
 (.+), estimated	$1, estimado
 (.+), no limits to show	$1, sem limites
+asked (\d+) helpers	chamou $1 ajudantes
+ran (\d+) commands	executou $1 comandos
+read (\d+) files	leu $1 arquivos
+edited (\d+) files	editou $1 arquivos
+searched (\d+) times	pesquisou $1 vezes
+browsed (\d+) pages	abriu $1 páginas
+used (\d+) tools	usou $1 ferramentas
+(\d+) failed	$1 com erro
+(\d+) replies	$1 respostas
+(\S+) tokens	$1 tokens
+(\d+)m	$1 min
+(\d+)h	$1 h
+(\d+)d	$1 d
+(\d+) shelves	$1 prateleiras
+Connected, (\d+) tools	Conectado, $1 ferramentas

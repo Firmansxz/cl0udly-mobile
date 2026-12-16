@@ -1091,7 +1091,7 @@ internal fun CloudThinking(work: Work, modifier: Modifier) {
     androidx.compose.foundation.layout.Row(modifier.padding(vertical = 2.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         CloudWorkGlyph(work, 32.dp)
         androidx.compose.foundation.layout.Spacer(Modifier.width(10.dp))
-        Txt(work.label + ".".repeat(dots), size = 15.sp, color = c.textDim)
+        Txt(app.ocmobile.data.I18n.t(work.label) + ".".repeat(dots), size = 15.sp, color = c.textDim, raw = true)
     }
 }
 
