@@ -118,7 +118,9 @@ object Storage {
         // nested caches (~/.cache/pip inside ~/.cache) are counted once, through their parent
         val roots = BUILD_CACHES.filter { p -> BUILD_CACHES.none { it != p && p.startsWith("$it/") } }
         val build = roots.sumOf { g(it) } - ocCache + size(app.ocmobile.Graph.app.cacheDir) + g("/var/cache/apt") + g("/var/lib/apt/lists") + size(paths.downloads)
-        val uploads = g(app.ocmobile.data.Attachments.UPLOADS)
+        // the shared folder from before, and each chat's own uploads
+        val chatDirs = paths.host(app.ocmobile.data.CHAT_DIR).listFiles()?.filter { it.isDirectory }.orEmpty()
+        val uploads = g(app.ocmobile.data.Attachments.UPLOADS) + chatDirs.sumOf { size(java.io.File(it, "uploads")) }
         val root = g("/root")
         val inRoot = roots.filter { it.startsWith("/root/") }.sumOf { g(it) } - ocCache
         val own = (root - storage - snaps - output - uploads - ocCache - inRoot - g("/root/.opencode") - g("$OC_DATA/bin")).coerceAtLeast(0)
@@ -160,7 +162,10 @@ object Storage {
         when (key) {
             "diffs" -> wipe("$OC_DATA/storage/session_diff")
             "output" -> { wipe("$OC_DATA/tool-output"); paths.host("$OC_DATA/log").listFiles()?.sortedByDescending { it.lastModified() }?.drop(2)?.forEach { it.delete() } }
-            "uploads" -> wipe(app.ocmobile.data.Attachments.UPLOADS)
+            "uploads" -> {
+                wipe(app.ocmobile.data.Attachments.UPLOADS)
+                paths.host(app.ocmobile.data.CHAT_DIR).listFiles()?.filter { it.isDirectory }?.forEach { deleteTree(java.io.File(it, "uploads")) }
+            }
             "build" -> { clean(paths); BUILD_CACHES.forEach(::wipe) }
         }
     }

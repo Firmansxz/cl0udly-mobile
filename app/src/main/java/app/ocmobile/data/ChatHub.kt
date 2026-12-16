@@ -152,6 +152,25 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
 
     fun forget(id: String) { chats.remove(id) }
 
+    /**
+     * A regular chat's own folder, /root/chats/<id>: its uploads and the files the agent makes for it, so chats
+     * no longer share one uploads and one outbox folder (asked in issue #30). Null for code sessions, which work in
+     * their project, and for a remote computer, whose disk the phone can't arrange.
+     */
+    fun workspace(id: String): String? {
+        if (Graph.devices.isRemote) return null
+        val s = session(id) ?: return null
+        if (!isChat(s)) return null
+        return "$CHAT_DIR/$id".also { Graph.paths.host("$it/outbox").mkdirs() }
+    }
+
+    /** The chat's folder goes with the chat. */
+    private fun dropWorkspace(id: String, dir: String?) {
+        if (Graph.devices.isRemote || dir?.trimEnd('/') != CHAT_DIR || id.isBlank() || '/' in id) return
+        // without following links: an agent may have linked a project folder in there
+        runCatching { app.ocmobile.runtime.Storage.deleteTree(Graph.paths.host("$CHAT_DIR/$id")) }
+    }
+
     suspend fun refreshSessions() {
         try {
             // OpenCode answers per project: without a folder it leaves out the sessions of git repositories
@@ -212,6 +231,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     suspend fun dropIncognito(id: String) {
         val dir = session(id)?.directory
         runCatching { api.deleteSession(id, dir) }
+        dropWorkspace(id, dir)
         prefs.incognitoIds = (incognitoSet() - id).joinToString(",")
         chats.remove(id)
         all.update { it - id }
@@ -238,7 +258,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             delay(4200)
             if (undo.value === u) undo.value = null
             if (undone) return@launch
-            ids.forEach { id -> runCatching { api.deleteSession(id, dirs[id]) }; forget(id) }
+            ids.forEach { id -> runCatching { api.deleteSession(id, dirs[id]) }; dropWorkspace(id, dirs[id]); forget(id) }
             leaving -= ids.toSet()
             refreshSessions()
         }
@@ -418,7 +438,9 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         // fresh memory goes into the instructions before the request (the agent may have changed it in the last reply)
         if (prefs.memoryEnabled && !Graph.devices.isRemote) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Memory.sync() }
         try {
-            val attParts = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { atts.map { Attachments.toPart(ctx, it) } }
+            // a regular chat keeps its files in a folder of its own: what was sent in, what the agent made
+            val space = workspace(sessionId)
+            val attParts = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { atts.map { Attachments.toPart(ctx, it, space?.let { "$it/uploads" } ?: Attachments.UPLOADS) } }
             val parts = buildJsonArray {
                 if (text.isNotBlank() || (keepParts.isEmpty() && attParts.isEmpty())) add(buildJsonObject { put("type", "text"); put("text", text) })
                 keepParts.forEach { add(it) }
@@ -439,7 +461,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             val memory = if (prefs.memoryOn(sessionId) && !Graph.devices.isRemote) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Memory.systemBlock() } else null
             api.promptAsync(
                 sessionId, dir, parts, mega?.provider ?: prefs.providerId, mega?.model ?: prefs.modelId, prefs.agent, if (mega?.model != null) "" else prefs.variant,
-                listOfNotNull(Persona.instruction().takeUnless { Instructions.replacesPersona() }, Instructions.block(), app.ocmobile.runtime.Toolbox.instruction(), team, anon, memory, mega?.system, PLAN_INSTRUCTION, NARRATE_INSTRUCTION, SECTIONS_INSTRUCTION.takeIf { prefs.replyCards }, ASK_INSTRUCTION, Plot.INSTRUCTION, app.ocmobile.ui.components.Charts.INSTRUCTION).joinToString("\n\n").ifBlank { null },
+                listOfNotNull(Persona.instruction().takeUnless { Instructions.replacesPersona() }, Instructions.block(), app.ocmobile.runtime.Toolbox.instruction(), team, anon, memory, mega?.system, space?.let(::workspaceInstruction), PLAN_INSTRUCTION, NARRATE_INSTRUCTION, SECTIONS_INSTRUCTION.takeIf { prefs.replyCards }, ASK_INSTRUCTION, Plot.INSTRUCTION, app.ocmobile.ui.components.Charts.INSTRUCTION).joinToString("\n\n").ifBlank { null },
             )
             if (!internal) {
                 val replies = chat(sessionId).messages.count { !it.info.isUser }
@@ -663,6 +685,10 @@ internal const val ASK_INSTRUCTION = "When the request leaves a real choice open
     "options in the user's language, the one you'd pick first with \"(Recommended)\" after its label; the user can also type " + // i18n-ignore
     "their own answer. Ask everything you need in one go, then carry on. Don't ask about what you can find out yourself, " + // i18n-ignore
     "about small details, or for permission to continue." // i18n-ignore
+
+private fun workspaceInstruction(dir: String) = "This chat has its own folder, $dir: files the user sent are in $dir/uploads. " + // i18n-ignore
+    "Work there (cd $dir first) and save files you make for the user in $dir/outbox, then put their absolute paths in your reply. " + // i18n-ignore
+    "Don't use the shared /root/outbox for this chat." // i18n-ignore
 
 // the tool steps stay folded until the user opens them, so the agent says in a line what it is about to do,
 // the way Claude Code and Codex narrate their work, and the chat reads as a story instead of a closed box

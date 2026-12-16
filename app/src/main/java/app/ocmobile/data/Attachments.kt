@@ -31,7 +31,8 @@ object Attachments {
      * A prompt part for an attachment. Models only take what they can (images, sometimes PDF);
      * the rest (audio, video, archives, any files) goes onto the environment's disk and the agent is told where.
      */
-    fun toPart(ctx: Context, a: Attachment): JsonObject {
+    /** [uploads] is where a file that can't go into the message is saved: the chat's own folder for a regular chat. */
+    fun toPart(ctx: Context, a: Attachment, uploads: String = UPLOADS): JsonObject {
         val m = app.ocmobile.Graph.catalog.model(app.ocmobile.Graph.prefs.providerId, app.ocmobile.Graph.prefs.modelId)
         val inline = (a.isImage && m?.supportsImages != false) || (a.mime == "application/pdf" && m?.capabilities?.input?.pdf == true)
         // a picture or PDF goes into the message only while it is small enough to hold in memory
@@ -44,14 +45,14 @@ object Attachments {
             if (bytes.size > 256_000) throw java.io.IOException("Only images and text files can be sent to a remote device")
             return synthetic("<attached-file name=\"${a.name}\" mime=\"${a.mime}\" size=\"${bytes.size}\"/>\nContents of ${a.name}:\n```\n${String(bytes)}\n```")
         }
-        val dir = app.ocmobile.Graph.paths.host(UPLOADS).apply { mkdirs() }
+        val dir = app.ocmobile.Graph.paths.host(uploads).apply { mkdirs() }
         var f = java.io.File(dir, safeName(a.name))
         var i = 2
         while (f.exists()) { f = java.io.File(dir, safeName(a.name).let { n -> n.substringBeforeLast('.', n) + "-$i" + (if ('.' in n) "." + n.substringAfterLast('.') else "") }); i++ }
         // copied in pieces: a 400 MB file read whole ran the app out of memory
         ctx.contentResolver.openInputStream(a.uri)!!.use { inp -> f.outputStream().use { inp.copyTo(it, 256 * 1024) } }
         val n = f.length()
-        val guest = "$UPLOADS/${f.name}"
+        val guest = "$uploads/${f.name}"
         return synthetic(
             "<attached-file path=\"$guest\" name=\"${a.name}\" mime=\"${a.mime}\" size=\"$n\"/>\n" +
                 "The user attached the file ${a.name} (${a.mime}, ${human(n)}). It is saved at $guest — open it with your tools when needed.", // i18n-ignore
