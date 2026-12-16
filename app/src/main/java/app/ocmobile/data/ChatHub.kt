@@ -193,6 +193,13 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     /** How many chat screens show each session: a screen can be shown twice for a moment (a swipe back, a transition). */
     val viewers = HashMap<String, Int>()
 
+    /**
+     * The chat is on the screen now. Counted by its open screens, not by [viewing]: with two copies of a chat
+     * composed at once (the back gesture shows the screen underneath) one leaving cleared [viewing] while you
+     * still looked at it, and the reply then came with a banner and an unread dot.
+     */
+    fun onScreen(id: String) = foreground && ((viewers[id] ?: 0) > 0 || viewing == id)
+
     /** The last screen of an incognito chat closed: delete it, unless a screen shows it again by then. */
     fun leaveIncognito(id: String) {
         Graph.scope.launch {
@@ -572,14 +579,17 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         if (!(was != null && !was.ok && was.sessionId == id && System.currentTimeMillis() - was.at < 3000))
             app.ocmobile.ui.components.MascotSignals.outcome = app.ocmobile.ui.components.Outcome(ok = true, sessionId = id)
         if (isIncognito(id)) return
-        if (!(foreground && viewing == id)) doneUnseen.update { it + id }
+        // a helper of the open chat counts as the open chat; its own end is never worth a dot or a banner
+        if (all.value[id]?.parentID?.isNotBlank() == true) return
+        val looking = onScreen(id)
+        if (!looking) doneUnseen.update { it + id }
         // a Mega search pauses between steps (a hint, the report): only its end is worth a notification
         if (MegaSearch.isMega(id) && (MegaSearch.quiet(id) || !prefs.megaNotify)) return
         Limits.checkSpending()
         val ctx = Graph.app
         if (foreground) {
             // on another screen of the app: a banner from the top, a tap opens the chat
-            if (viewing != id) replied.tryEmit(id)
+            if (!looking) replied.tryEmit(id)
             Haptics.done()
             return
         }

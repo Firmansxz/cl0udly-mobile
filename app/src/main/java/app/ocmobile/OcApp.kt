@@ -63,6 +63,7 @@ object Graph {
         prefs = Prefs(a)
         I18n.lang = prefs.language
         paths = RuntimePaths(a)
+        DemoSeed.apply(a)
         devices = Devices(prefs)
         api = OpenCodeApi(prefs)
         runtime = RuntimeController(a, paths, prefs, api)

@@ -1,5 +1,6 @@
 package app.ocmobile.runtime
 
+import app.ocmobile.BuildConfig
 import app.ocmobile.data.Vault
 import app.ocmobile.Graph
 import android.app.Application
@@ -39,7 +40,7 @@ class RuntimeController(
     }
 
     val state = MutableStateFlow<RuntimeState>(
-        if (!paths.localSupported || prefs.runtimeReady && paths.opencodeBin.exists()) RuntimeState.Stopped else RuntimeState.NotInstalled
+        if (BuildConfig.DEMO || !paths.localSupported || prefs.runtimeReady && paths.opencodeBin.exists()) RuntimeState.Stopped else RuntimeState.NotInstalled
     )
     val log = MutableStateFlow<List<String>>(emptyList())
 

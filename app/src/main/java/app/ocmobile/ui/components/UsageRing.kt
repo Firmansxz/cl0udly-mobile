@@ -78,7 +78,8 @@ import app.ocmobile.ui.theme.lookBackdrop
  */
 
 @Composable
-fun UsageRing(chat: Chat?, nav: Nav) {
+/** [bare]: inside a shared pill (the chat's top right in cl0udly), so no circle of its own. */
+fun UsageRing(chat: Chat?, nav: Nav, bare: Boolean = false) {
     val c = Oc.c
     val look = Oc.look.id
     val snap by Graph.usage.snapshot.collectAsState()
@@ -91,7 +92,7 @@ fun UsageRing(chat: Chat?, nav: Nav) {
             Txt("[${(f * 100).toInt()}%]", size = 14.sp, family = Oc.mono, color = col)
         }
         "kimi", "cloud" -> Box(
-            Modifier.size(48.dp).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape).tap(onClick = onClick),
+            Modifier.size(48.dp).clip(CircleShape).then(if (bare) Modifier else Modifier.background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape)).tap(onClick = onClick),
             contentAlignment = Alignment.Center,
         ) { Ring(f, col, Modifier.size(22.dp), 3.dp) }
         else -> Box(Modifier.size(44.dp).clip(CircleShape).tap(onClick = onClick), contentAlignment = Alignment.Center) {

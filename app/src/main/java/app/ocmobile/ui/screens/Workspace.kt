@@ -102,7 +102,7 @@ fun StorageScreen(nav: Nav) {
         map = withContext(Dispatchers.IO) { Storage.map(Graph.runtime.paths) }
         busy = null
         val gain = before - (map?.total ?: before)
-        if (gain > 0) Graph.chats.toasts.tryEmit(app.ocmobile.data.I18n.t("Freed") + " " + Attachments.human(gain))
+        if (gain > 0) Graph.chats.toasts.tryEmit(app.ocmobile.data.I18n.t("Freed") + " " + size(gain))
     }
 
     Column(Modifier.fillMaxSize().screenBackdrop("Storage")) {
@@ -118,8 +118,8 @@ fun StorageScreen(nav: Nav) {
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
             Column(Modifier.padding(horizontal = 24.dp).riseIn(0)) {
-                Txt(Attachments.human(m.total), size = 40.sp, weight = FontWeight.SemiBold, raw = true)
-                Txt(if (m.freeable > 50_000_000) app.ocmobile.data.I18n.t("can be freed") + ": " + Attachments.human(m.freeable) else "Nothing big to clear", size = 15.sp, color = c.textDim, raw = m.freeable > 50_000_000)
+                Txt(size(m.total), size = 40.sp, weight = FontWeight.SemiBold, raw = true)
+                Txt(if (m.freeable > 50_000_000) app.ocmobile.data.I18n.t("can be freed") + ": " + size(m.freeable) else "Nothing big to clear", size = 15.sp, color = c.textDim, raw = m.freeable > 50_000_000)
                 Spacer(Modifier.height(18.dp))
                 SpaceBar(m)
             }
@@ -136,7 +136,7 @@ fun StorageScreen(nav: Nav) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Txt(p.title, Modifier.weight(1f, fill = false), size = 17.sp, maxLines = 1)
                                 Spacer(Modifier.width(8.dp))
-                                Txt(Attachments.human(p.bytes), size = 15.sp, color = c.textDim, raw = true)
+                                Txt(size(p.bytes), size = 15.sp, color = c.textDim, raw = true)
                             }
                             Txt(p.note, size = 13.sp, color = c.textDim, lineHeight = 18.sp, modifier = Modifier.padding(top = 2.dp))
                         }
@@ -151,7 +151,7 @@ fun StorageScreen(nav: Nav) {
                 SectionLabel("Biggest folders")
                 SettingsGroup(Modifier.riseIn(2)) {
                     m.folders.forEach { (path, n) ->
-                        SettingsRow(path.removePrefix("/root/"), subtitle = Attachments.human(n), icon = Ic.Folder, onClick = { nav.push(Route.Files(path)) })
+                        SettingsRow(path.removePrefix("/root/"), subtitle = size(n), icon = Ic.Folder, onClick = { nav.push(Route.Files(path)) })
                     }
                 }
             }
@@ -173,13 +173,16 @@ fun StorageScreen(nav: Nav) {
         }
     }
     ask?.let { p ->
-        OcDialog(app.ocmobile.data.I18n.t("Clear") + " " + app.ocmobile.data.I18n.t(p.title) + "?", { ask = null }, "Clear " + Attachments.human(p.bytes), {
+        OcDialog(app.ocmobile.data.I18n.t("Clear") + " " + app.ocmobile.data.I18n.t(p.title) + "?", { ask = null }, "Clear " + size(p.bytes), {
             ask = null; clear(p.key)
         }, danger = p.key == "undo" || p.key == "uploads") {
             Txt(p.note, size = 15.sp, color = c.textDim, lineHeight = 21.sp)
         }
     }
 }
+
+/** 3,4 GB rather than 3460 MB: these are big numbers. */
+private fun size(b: Long) = if (b >= 1_000_000_000) "%.1f GB".format(b / 1e9) else Attachments.human(b)
 
 /** Monochrome steps for the parts: the biggest is the darkest ink, the rest fade, no colors. */
 private fun shade(i: Int) = (1f - i * 0.14f).coerceAtLeast(0.18f)
@@ -204,7 +207,7 @@ fun StorageOffer(nav: Nav) {
     val m by app.ocmobile.runtime.StorageCheck.offer.collectAsState()
     val map = m ?: return
     OcDialog(
-        app.ocmobile.data.I18n.t("cl0udly takes") + " " + Attachments.human(map.total),
+        app.ocmobile.data.I18n.t("cl0udly takes") + " " + size(map.total),
         { app.ocmobile.runtime.StorageCheck.offer.value = null },
         "Open storage",
         { app.ocmobile.runtime.StorageCheck.offer.value = null; nav.push(Route.Storage) },
@@ -216,11 +219,11 @@ fun StorageOffer(nav: Nav) {
                     Box(Modifier.size(8.dp).clip(CircleShape).background(c.text.copy(alpha = shade(i))))
                     Spacer(Modifier.width(10.dp))
                     Txt(p.title, Modifier.weight(1f), size = 15.sp, maxLines = 1)
-                    Txt(Attachments.human(p.bytes), size = 15.sp, color = c.textDim, raw = true)
+                    Txt(size(p.bytes), size = 15.sp, color = c.textDim, raw = true)
                 }
             }
             if (map.freeable > 100_000_000) Txt(
-                app.ocmobile.data.I18n.t("can be freed") + ": " + Attachments.human(map.freeable) + ". " + app.ocmobile.data.I18n.t("Chats and projects stay."),
+                app.ocmobile.data.I18n.t("can be freed") + ": " + size(map.freeable) + ". " + app.ocmobile.data.I18n.t("Chats and projects stay."),
                 size = 14.sp, color = c.textDim, lineHeight = 20.sp, raw = true,
             )
         }
@@ -270,7 +273,7 @@ fun FilesScreen(start: String, nav: Nav) {
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
                         Txt(f.name, size = 16.sp, maxLines = 1, raw = true, color = if (f.name.startsWith(".")) c.textDim else c.text)
-                        Txt(if (folder) "${f.list()?.size ?: 0} " + app.ocmobile.data.I18n.t("items") else if (java.nio.file.Files.isSymbolicLink(f.toPath())) "link" else Attachments.human(f.length()), size = 13.sp, color = c.textDim, raw = true)
+                        Txt(if (folder) "${f.list()?.size ?: 0} " + app.ocmobile.data.I18n.t("items") else if (java.nio.file.Files.isSymbolicLink(f.toPath())) "link" else size(f.length()), size = 13.sp, color = c.textDim, raw = true)
                     }
                     IconBtn(Ic.More, { menuFor = f }, tint = c.textDim, iconSize = 20.dp)
                 }

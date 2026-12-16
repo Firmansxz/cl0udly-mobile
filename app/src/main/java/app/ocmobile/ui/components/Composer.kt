@@ -972,13 +972,25 @@ private fun ClaudeModelMain(current: app.ocmobile.api.ModelInfo?, onDismiss: () 
 
 /** ChatGPT and Kimi: the model as a "pill" in the top bar next to the menu (their input is one line). */
 @Composable
-fun TopModelPill(state: ComposerState) {
+fun TopModelPill(state: ComposerState, title: String? = null) {
     if (!Oc.look.compact) return
-    if (Oc.look.id.kimiLike) return KimiModelPill { state.showModel = true }
+    if (Oc.look.id.kimiLike && title == null) return KimiModelPill { state.showModel = true }
     val c = Oc.c
     val providers by Graph.catalog.providers.collectAsState()
     val prefs = Graph.prefs
     val name = providers.firstOrNull { it.id == prefs.providerId }?.models?.get(prefs.modelId)?.name?.takeIf { it.isNotBlank() } ?: prefs.modelId.ifBlank { "Model" }
+    // in a chat, as in ChatGPT: the chat's name on top and the model under it, one tap still picks the model
+    if (title != null) return Row(
+        Modifier.padding(start = 6.dp).height(48.dp).widthIn(max = 230.dp).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f))
+            .border(1.dp, c.border, CircleShape).tap(scale = 0.97f) { state.showModel = true }.padding(start = 18.dp, end = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f, fill = false)) {
+            Txt(title, size = 15.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1, raw = true, lineHeight = 18.sp)
+            Txt(if (prefs.megaEnabled && prefs.megaArmed) "Mega search" else name, size = 12.sp, color = c.textDim, maxLines = 1, lineHeight = 15.sp)
+        }
+        Spacer(Modifier.width(6.dp)); Ico(Ic.ChevronDown, tint = c.textDim, size = 14.dp)
+    }
     Row(
         Modifier.padding(start = 6.dp).height(40.dp).widthIn(max = 220.dp).clip(CircleShape).background(c.surfaceHigh).tap(scale = 0.97f) { state.showModel = true }.padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,

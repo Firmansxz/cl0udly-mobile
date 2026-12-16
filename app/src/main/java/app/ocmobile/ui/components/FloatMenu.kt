@@ -151,7 +151,7 @@ fun FloatMenu(onDismiss: () -> Unit, items: List<FloatItem>, header: String? = n
                     .border(1.dp, c.border, shape).padding(vertical = 8.dp),
             ) {
                 if (header != null) {
-                    Txt(header, Modifier.padding(horizontal = 22.dp, vertical = 6.dp), size = 13.sp, color = c.textDim, maxLines = 1)
+                    Txt(header, Modifier.padding(horizontal = 22.dp, vertical = 6.dp), size = 13.sp, color = c.textDim, maxLines = 2, lineHeight = 18.sp)
                     Box(Modifier.padding(vertical = 4.dp).fillMaxWidth().height(1.dp).background(c.border))
                 }
                 items.forEach { item ->

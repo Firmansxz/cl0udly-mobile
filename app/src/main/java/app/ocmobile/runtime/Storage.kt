@@ -110,7 +110,8 @@ object Storage {
         fun g(p: String) = size(paths.host(p))
         val ocBin = size(paths.opencodeBin) + size(File(paths.opencodeBin.parentFile, "opencode.next")) + size(File(paths.opencodeBin.parentFile, "opencode.prev"))
         val ocCache = g(OC_CACHE)
-        val storage = g("$OC_DATA/storage")
+        // chats: the old storage/ folder and, since OpenCode 1.x, its database files (opencode.db and its -wal) next to it
+        val storage = g(OC_DATA) - g(SNAPSHOTS) - g("$OC_DATA/tool-output") - g("$OC_DATA/log") - g("$OC_DATA/bin")
         val diffs = g("$OC_DATA/storage/session_diff")
         val snaps = g(SNAPSHOTS)
         val output = g("$OC_DATA/tool-output") + g("$OC_DATA/log")
@@ -120,7 +121,7 @@ object Storage {
         val uploads = g(app.ocmobile.data.Attachments.UPLOADS)
         val root = g("/root")
         val inRoot = roots.filter { it.startsWith("/root/") }.sumOf { g(it) } - ocCache
-        val own = (root - storage - snaps - output - uploads - ocCache - inRoot - g("/root/.opencode") - g("/root/.local/share/opencode/bin")).coerceAtLeast(0)
+        val own = (root - storage - snaps - output - uploads - ocCache - inRoot - g("/root/.opencode") - g("$OC_DATA/bin")).coerceAtLeast(0)
         val all = size(paths.rootfs) + size(paths.downloads) + size(app.ocmobile.Graph.app.cacheDir)
         val system = (all - ocBin - ocCache - storage - snaps - output - build - uploads - own).coerceAtLeast(0)
         val parts = listOf(

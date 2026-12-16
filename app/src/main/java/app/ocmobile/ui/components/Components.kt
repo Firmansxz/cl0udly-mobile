@@ -280,6 +280,7 @@ private fun LargeTitleBar(title: String, left: @Composable (() -> Unit)?, right:
  * down again. Screens without a large title leave [max] at 0 and nothing is taken.
  */
 class TitleCollapse {
+    companion object { val kept = HashMap<String, Float>() }
     var px by androidx.compose.runtime.mutableFloatStateOf(0f)
     var max by androidx.compose.runtime.mutableFloatStateOf(0f)
     val conn = object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
@@ -297,13 +298,18 @@ class TitleCollapse {
 }
 
 val LocalTitleCollapse = androidx.compose.runtime.staticCompositionLocalOf<TitleCollapse?> { null }
+/**
+ * The screen was there before: it's the one back returns to, or the one showing under the finger during the
+ * back gesture. Its rows stand in place; rising in again, they blinked dark right after the gesture.
+ */
+val LocalSettled = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 /**
  * Rises [dy] into place and fades in once, when it first shows; [index] staggers a column of them 30 ms apart
  * (the first eight). Off when the phone asks for less motion.
  */
 fun Modifier.riseIn(index: Int, dy: Dp = 10.dp): Modifier = composed {
-    if (!app.ocmobile.ui.theme.rememberMotionEnabled()) return@composed this
+    if (!app.ocmobile.ui.theme.rememberMotionEnabled() || LocalSettled.current) return@composed this
     val a = remember { androidx.compose.animation.core.Animatable(0f) }
     LaunchedEffect(Unit) { a.animateTo(1f, tween(220, delayMillis = 30 * index.coerceAtMost(8), easing = Mo.Out)) }
     val px = with(androidx.compose.ui.platform.LocalDensity.current) { dy.toPx() }
@@ -576,6 +582,16 @@ fun OcDialog(
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.setDimAmount(0f)
+        // the back gesture shrinks the card with the finger, as in the system's own windows; let go to close it
+        androidx.activity.compose.PredictiveBackHandler(!closing) { progress ->
+            try {
+                progress.collect { e -> open.snapTo(1f - 0.45f * e.progress) }
+                close(onDismiss)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                scope.launch { open.animateTo(1f, tween(Mo.SMALL, easing = Mo.Out)) }
+                throw e
+            }
+        }
         Box(
             Modifier.fillMaxSize().background(c.scrim.copy(alpha = c.scrim.alpha * open.value))
                 .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { close(onDismiss) }

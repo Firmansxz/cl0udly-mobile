@@ -114,15 +114,17 @@ import kotlinx.coroutines.launch
  */
 @Suppress("DEPRECATION")
 private suspend fun androidx.compose.material3.DrawerState.slideOpen() =
-    animateTo(DrawerValue.Open, androidx.compose.animation.core.tween(260, easing = Mo.Out))
+    animateTo(DrawerValue.Open, androidx.compose.animation.core.tween(240, easing = Mo.Out))
 @Suppress("DEPRECATION")
 private suspend fun androidx.compose.material3.DrawerState.slideClose() =
-    animateTo(DrawerValue.Closed, androidx.compose.animation.core.tween(220, easing = Mo.Out))
+    animateTo(DrawerValue.Closed, androidx.compose.animation.core.tween(190, easing = Mo.Out))
 
 private const val DRAWER_WIDTH = 0.94f
 /** The permanent chat list on a tablet or a phone on its side. */
 private val SIDE_WIDTH = 320.dp
 private const val DRAWER_SHRINK = 0.08f
+/** A screen sliding over another in cl0udly. */
+private const val PUSH_MS = 170
 private const val DRAWER_CORNER = 28f
 
 @Composable
@@ -276,19 +278,40 @@ private fun Shell(rt: RuntimeState) {
         if (Graph.prefs.onboarded && !Graph.prefs.loginSeen && Graph.prefs.signedIn.isBlank()) { kotlinx.coroutines.delay(500); nav.push(Route.Login) }
     }
 
-    BackHandler(drawer.isOpen) { scope.launch { drawer.slideClose() } }
+    // the side menu goes back with the finger too: it slides left by as much as the finger went, the chat comes
+    // out from behind it; let go and it closes from there, turn back and it settles open again
+    val menuBack = remember { androidx.compose.animation.core.Animatable(0f) }
+    androidx.activity.compose.PredictiveBackHandler(drawer.isOpen) { progress ->
+        try {
+            progress.collect { e -> menuBack.snapTo(sheetW * 0.9f * e.progress) }
+            menuBack.animateTo(sheetW, tween(Mo.SMALL, easing = Mo.Out))
+            drawer.snapTo(DrawerValue.Closed)
+            menuBack.snapTo(0f)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            scope.launch { menuBack.animateTo(0f, tween(Mo.SMALL, easing = Mo.Out)) }
+            throw e
+        }
+    }
     // back follows the finger, as in ChatGPT and Claude: the system's back gesture (Android 14+) reports how far
     // the finger went, the screen slides right with it and the one underneath shows; let go to go back, or
     // turn the finger round to stay. Three-button navigation gets the same slide after the tap.
     val back = remember { androidx.compose.animation.core.Animatable(0f) }
+    // the screen shown underneath, fixed when the gesture starts: after the pop it stays on top of the freshly
+    // built screen for two frames, so the swap never shows a half-built (black) screen
+    var under by remember { mutableStateOf<Route?>(null) }
+    suspend fun finishBack() {
+        back.animateTo(screenW, tween(130, easing = Mo.Out))
+        nav.popAfterSwipe()
+        repeat(3) { androidx.compose.runtime.withFrameNanos { } }
+        back.snapTo(0f); under = null
+    }
     androidx.activity.compose.PredictiveBackHandler(!drawer.isOpen && (nav.stack.size > 1 || nav.current != Route.Home)) { progress ->
         try {
+            under = nav.previous ?: Route.Home
             progress.collect { e -> back.snapTo(screenW * 0.9f * e.progress) }
-            back.animateTo(screenW, tween(Mo.SMALL, easing = Mo.Out))
-            nav.popAfterSwipe()
-            back.snapTo(0f)
+            finishBack()
         } catch (e: kotlinx.coroutines.CancellationException) {
-            scope.launch { back.animateTo(0f, tween(Mo.SMALL, easing = Mo.Out)) }
+            scope.launch { back.animateTo(0f, tween(Mo.SMALL, easing = Mo.Out)); under = null }
             throw e
         }
     }
@@ -309,11 +332,29 @@ private fun Shell(rt: RuntimeState) {
     Box(Modifier.weight(1f).fillMaxHeight()) {
     ModalNavigationDrawer(
         drawerState = drawer,
+        // the full-screen menu pushes the chat away, nothing is left under it to dim
+        scrimColor = if (Oc.almost) androidx.compose.ui.graphics.Color.Transparent else androidx.compose.material3.DrawerDefaults.scrimColor,
         // the swipe opens the drawer only on the home screen and in a chat (elsewhere it would fight with
         // scrolling, pages and back); while a finger is on the mascot it doesn't either: it's being petted and pulled
         gesturesEnabled = !wide && (drawer.isOpen || (drawerSwipe(nav.current) && !app.ocmobile.ui.components.MascotGrab.held)),
         drawerContent = {
-            if (!wide) ModalDrawerSheet(drawerContainerColor = c.bg, drawerShape = RectangleShape, windowInsets = WindowInsets(0), modifier = Modifier.fillMaxWidth(drawerWidth)) {
+            if (!wide) ModalDrawerSheet(drawerContainerColor = c.bg, drawerShape = RectangleShape, windowInsets = WindowInsets(0), modifier = Modifier.fillMaxWidth(drawerWidth).then(
+                if (!Oc.almost) Modifier.graphicsLayer { translationX = -menuBack.value }
+                else Modifier.graphicsLayer {
+                    // cl0udly, measured from ChatGPT's recording: the menu doesn't slide over, it comes up in place,
+                    // from 24 dp to the left, out of a blur into focus; the back gesture takes it the same way out
+                    // closed, it stays where Material put it, off the screen: shifted back in, the invisible menu
+                    // lay over the screen and took its taps (the menu button opened a chat from it)
+                    val p = drawerProgress()
+                    val q = p * (1f - menuBack.value / sheetW.coerceAtLeast(1f))
+                    if (p > 0f) translationX = sheetW * (1f - p) - 24.dp.toPx() * (1f - q)
+                    alpha = q
+                    if (android.os.Build.VERSION.SDK_INT >= 31 && q < 0.999f) {
+                        val r = 18.dp.toPx() * (1f - q)
+                        if (r > 0.5f) renderEffect = androidx.compose.ui.graphics.BlurEffect(r, r)
+                    }
+                },
+            )) {
                 DrawerContent(nav, shown = drawer.targetValue == DrawerValue.Open) { scope.launch { drawer.slideClose() } }
             }
         },
@@ -322,10 +363,18 @@ private fun Shell(rt: RuntimeState) {
         Box(
             Modifier.fillMaxSize().onSizeChanged { screenW = it.width.toFloat() }.graphicsLayer {
                 val p = drawerProgress()
-                if (p > 0f) {
+                if (p > 0f && !shrink) {
+                    // cl0udly, as ChatGPT: the screen stays where it is and goes out of focus and dark under the menu
+                    val q = p * (1f - menuBack.value / sheetW.coerceAtLeast(1f))
+                    alpha = 1f - q
+                    if (android.os.Build.VERSION.SDK_INT >= 31) {
+                        val r = 22.dp.toPx() * q
+                        if (r > 0.5f) renderEffect = androidx.compose.ui.graphics.BlurEffect(r, r)
+                    }
+                } else if (p > 0f) {
                     // pushed right next to the drawer, shrunk from the left edge, with rounded corners
                     transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
-                    translationX = sheetW * p
+                    translationX = sheetW * p - menuBack.value
                     if (shrink) {
                         scaleX = 1f - DRAWER_SHRINK * p; scaleY = scaleX
                         shape = RoundedCornerShape((DRAWER_CORNER * p).dp)
@@ -346,7 +395,7 @@ private fun Shell(rt: RuntimeState) {
           androidx.compose.runtime.CompositionLocalProvider(app.ocmobile.ui.components.LocalFloatBar provides if (floatTabs) app.ocmobile.ui.components.FLOAT_TABS else 0.dp) {
               // back by swiping from the left edge (targetSdk 28 has no system predictive back). Only on screens
               // with a back arrow: on home and in chats a swipe from the edge opens the drawer.
-              val prev = nav.previous ?: Route.Home.takeIf { nav.current != Route.Home }
+              val prev = under ?: nav.previous ?: Route.Home.takeIf { nav.current != Route.Home }
               val swipeable = nav.stack.size > 1 && nav.current !is Route.Chat && !drawer.isOpen
               if (back.value > 0f && prev != null) {
                   val k = (back.value / screenW.coerceAtLeast(1f)).coerceIn(0f, 1f)
@@ -354,7 +403,7 @@ private fun Shell(rt: RuntimeState) {
                       Modifier.fillMaxSize()
                           .graphicsLayer { translationX = -screenW * 0.25f * (1f - k) }
                           .drawWithContent { drawContent(); drawRect(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.22f * (1f - k))) },
-                  ) { ScreenFrame { RouteContent(prev, nav, open) } }
+                  ) { ScreenFrame(prev, settled = true) { RouteContent(prev, nav, open) } }
               }
               val almost = app.ocmobile.ui.theme.Oc.almost
               val rise = with(androidx.compose.ui.platform.LocalDensity.current) { 12.dp.roundToPx() }
@@ -369,10 +418,11 @@ private fun Shell(rt: RuntimeState) {
                           // the one underneath moves a quarter of the way (parallax) and dims
                           // cl0udly: the whole new screen slides over from the right edge and goes back the same way, so a
                           // tap and the back gesture (which drags the screen by the finger) look like one motion
-                          almost && nav.direction > 0 -> slideInHorizontally(tween(Mo.SCREEN, easing = Mo.Out)) { it } togetherWith
-                              slideOutHorizontally(tween(Mo.SCREEN, easing = Mo.Out)) { -it / 4 }
-                          almost && nav.direction < 0 -> slideInHorizontally(tween(Mo.SCREEN, easing = Mo.Out)) { -it / 4 } togetherWith
-                              slideOutHorizontally(tween(Mo.SCREEN, easing = Mo.Out)) { it }
+                          // 170 ms, as measured in ChatGPT (its pushes take 130 to 170)
+                          almost && nav.direction > 0 -> slideInHorizontally(tween(PUSH_MS, easing = Mo.Out)) { it } togetherWith
+                              slideOutHorizontally(tween(PUSH_MS, easing = Mo.Out)) { -it / 4 }
+                          almost && nav.direction < 0 -> slideInHorizontally(tween(PUSH_MS, easing = Mo.Out)) { -it / 4 } togetherWith
+                              slideOutHorizontally(tween(PUSH_MS, easing = Mo.Out)) { it }
                           nav.direction > 0 -> (slideInHorizontally(tween(Mo.MEDIUM, easing = Mo.Out)) { it / 5 } + fadeIn(tween(Mo.SMALL, easing = Mo.Out))) togetherWith
                               (slideOutHorizontally(tween(Mo.MEDIUM, easing = Mo.Out)) { -it / 4 } + fadeOut(tween(Mo.SMALL, 50, Mo.Out)))
                           nav.direction < 0 -> (slideInHorizontally(tween(Mo.MEDIUM, easing = Mo.Out)) { -it / 4 } + fadeIn(tween(Mo.SMALL, easing = Mo.Out))) togetherWith
@@ -390,7 +440,7 @@ private fun Shell(rt: RuntimeState) {
                   label = "nav",
               ) { r ->
                   // the screen underneath shifts a quarter and dims a little, like a stack of cards
-                  val dim by transition.animateFloat({ tween(Mo.MEDIUM, easing = Mo.Out) }, label = "dim") { st ->
+                  val dim by transition.animateFloat({ tween(if (almost) PUSH_MS else Mo.MEDIUM, easing = Mo.Out) }, label = "dim") { st ->
                       when {
                           st == androidx.compose.animation.EnterExitState.PostExit && nav.direction == 1 -> 0.22f
                           st == androidx.compose.animation.EnterExitState.PreEnter && nav.direction == -1 -> 0.22f
@@ -398,7 +448,9 @@ private fun Shell(rt: RuntimeState) {
                       }
                   }
                   Box(Modifier.fillMaxSize().drawWithContent { drawContent(); if (dim > 0f) drawRect(androidx.compose.ui.graphics.Color.Black.copy(alpha = if (almost) dim * 0.4f else dim)) }) {
-                      ScreenFrame { RouteContent(r, nav, open) }
+                      // back (a tap or the gesture) returns to a screen that was already there: no rising in
+                      val settled = remember { nav.direction < 0 || nav.direction == 3 }
+                      ScreenFrame(r, settled) { RouteContent(r, nav, open) }
                   }
               }
               if (swipeable) Box(
@@ -409,11 +461,7 @@ private fun Shell(rt: RuntimeState) {
                           onDragEnd = {
                               val v = vt.calculateVelocity().x
                               scope.launch {
-                                  if (back.value > screenW * 0.35f || v > 1200f) {
-                                      back.animateTo(screenW, tween(Mo.SMALL, easing = Mo.Out))
-                                      nav.popAfterSwipe()
-                                      back.snapTo(0f)
-                                  } else back.animateTo(0f, androidx.compose.animation.core.spring(1f, androidx.compose.animation.core.Spring.StiffnessMedium))
+                                  if (back.value > screenW * 0.35f || v > 1200f) { under = prev; finishBack() } else back.animateTo(0f, androidx.compose.animation.core.spring(1f, androidx.compose.animation.core.Spring.StiffnessMedium))
                               }
                           },
                           onDragCancel = { scope.launch { back.animateTo(0f, tween(Mo.SMALL, easing = Mo.Out)) } },
@@ -453,10 +501,21 @@ private fun Shell(rt: RuntimeState) {
 private fun drawerSwipe(r: Route) = r == Route.Home || r == Route.NewCode || r is Route.Chat
 
 @Composable
-private fun ScreenFrame(content: @Composable () -> Unit) {
-    val tc = remember { app.ocmobile.ui.components.TitleCollapse() }
+private fun ScreenFrame(key: Route, settled: Boolean = false, content: @Composable () -> Unit) {
+    // kept per screen like its scroll: coming back to a scrolled list with the big title open again cut the list
+    val tc = remember { app.ocmobile.ui.components.TitleCollapse().also { it.px = app.ocmobile.ui.components.TitleCollapse.kept[key.toString()] ?: 0f } }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose {
+            // a screen that left the stack opens fresh next time, title and all
+            if (key in NavMemory.nav.stack) app.ocmobile.ui.components.TitleCollapse.kept[key.toString()] = tc.px
+            else app.ocmobile.ui.components.TitleCollapse.kept.remove(key.toString())
+        }
+    }
     Box(Modifier.fillMaxSize().background(Oc.c.bg).nestedScroll(tc.conn), contentAlignment = Alignment.TopCenter) {
-        androidx.compose.runtime.CompositionLocalProvider(app.ocmobile.ui.components.LocalTitleCollapse provides tc) {
+        androidx.compose.runtime.CompositionLocalProvider(
+            app.ocmobile.ui.components.LocalTitleCollapse provides tc,
+            app.ocmobile.ui.components.LocalSettled provides settled,
+        ) {
             Box(Modifier.widthIn(max = 720.dp).fillMaxSize()) { content() }
         }
     }

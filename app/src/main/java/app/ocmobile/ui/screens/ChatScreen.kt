@@ -468,14 +468,21 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
         ) {
             TopBar(
                 title = null,
-                left = { Row(verticalAlignment = Alignment.CenterVertically) { if (incognito) IconBtn(Ic.Close, { nav.pop() }) else app.ocmobile.ui.components.MenuBtn(onMenu); app.ocmobile.ui.components.TopModelPill(state) } },
+                left = { Row(verticalAlignment = Alignment.CenterVertically) { if (incognito) IconBtn(Ic.Close, { nav.pop() }) else app.ocmobile.ui.components.MenuBtn(onMenu); app.ocmobile.ui.components.TopModelPill(state, title = if (Oc.almost) hub.session(id)?.displayTitle?.takeIf { it.isNotBlank() } else null) } },
                 right = {
-                    if (megaLive) app.ocmobile.ui.mega.MegaPauseButton(id) else app.ocmobile.ui.components.UsageRing(chat, nav)
+                    // cl0udly: the ring and ⋯ share one pill, as ChatGPT groups its top right buttons
+                    val joined = Oc.almost && !megaLive && !incognito
+                    Row(
+                        if (joined) Modifier.clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape) else Modifier,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                    if (megaLive) app.ocmobile.ui.mega.MegaPauseButton(id) else app.ocmobile.ui.components.UsageRing(chat, nav, bare = joined)
                     if (!incognito) {
                         // no title over the chat: rename, pin, memory, changes, fork, compact, archive and delete live here
                         Box {
+                            if (joined) Box(Modifier.size(48.dp).clip(CircleShape).tap { menu = true }, contentAlignment = Alignment.Center) { Ico(Ic.More, size = 22.dp) }
                             // the same round button as the usage ring next to it, so the two sit as a pair
-                            if (Oc.look.id == "kimi" || Oc.look.id == "cloud") {
+                            else if (Oc.look.id == "kimi" || Oc.look.id == "cloud") {
                                 Spacer(Modifier.width(8.dp))
                                 Box(
                                     Modifier.size(48.dp).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape).tap { menu = true },
@@ -516,6 +523,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                                 ),
                             )
                         }
+                    }
                     }
                 },
             )
@@ -834,8 +842,9 @@ private fun ChatMenu(onDismiss: () -> Unit, items: List<MenuItem>) {
     ) {
         androidx.compose.animation.AnimatedVisibility(
             shown,
-            enter = androidx.compose.animation.fadeIn(tween(Mo.TAP, easing = Mo.Out)) +
-                androidx.compose.animation.scaleIn(tween(Mo.SMALL, easing = Mo.Out), initialScale = 0.92f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)),
+            // as in ChatGPT: it grows out of the ⋯ button's corner in about 100 ms and settles with a hint of give
+            enter = androidx.compose.animation.fadeIn(tween(80, easing = Mo.Out)) +
+                androidx.compose.animation.scaleIn(androidx.compose.animation.core.spring(0.78f, 1100f), initialScale = 0.8f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)),
         ) {
             Column(
                 Modifier.padding(end = 4.dp).width(260.dp).clip(shape).background(c.surface.copy(alpha = 0.94f))

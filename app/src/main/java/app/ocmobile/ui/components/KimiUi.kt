@@ -554,7 +554,8 @@ fun KimiHero(code: Boolean, typing: Boolean = false, onMore: () -> Unit) {
         Spacer(Modifier.height(22.dp))
         // cl0udly: a new greeting every time
         val cloud = Oc.look.id == "cloud"
-        val hello = remember(code, cloud) { if (cloud) Greetings.pick(name, code) else null }
+        val keep = LocalSettled.current
+        val hello = remember(code, cloud) { if (cloud) Greetings.pick(name, code, keep) else null }
         Txt(
             hello ?: (app.ocmobile.data.I18n.t(if (name.isBlank()) "Hi." else "Hi, $name.") + "\n" + app.ocmobile.data.I18n.t(if (code) "What are we building today?" else "What shall we do today?")),
             size = 25.sp, weight = FontWeight.SemiBold, align = TextAlign.Center, lineHeight = 34.sp,
