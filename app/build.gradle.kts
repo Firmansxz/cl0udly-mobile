@@ -20,6 +20,7 @@ android {
         // -Pabi=armeabi-v7a: a build for 32-bit phones without proot, it only connects to a computer
         ndk { abiFilters += (findProperty("abi") as String? ?: "arm64-v8a") }
         buildConfigField("boolean", "DEMO", "false")
+        buildConfigField("boolean", "DEV", "false")
     }
 
     // targetSdk 28: see above; not an error for an APK outside Play
@@ -41,6 +42,7 @@ android {
             initWith(getByName("release"))
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
+            buildConfigField("boolean", "DEV", "true")
         }
         // Ad build: installs next to the real app, filled with demo chats and memory, talks to promo-almost/demo-server
         create("demo") {
