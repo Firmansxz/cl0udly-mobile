@@ -38,6 +38,14 @@ class ProotCommand(private val paths: RuntimePaths, private val prefs: Prefs) {
             "--bind=${paths.fake}/version:/proc/version",
             "--bind=${File(paths.rootfs, "tmp")}:/dev/shm",
         )
+        // dev build: the phone's shared storage, so the agent sees /storage/emulated/0 and /sdcard directly
+        val shared = File("/storage/emulated/0")
+        if (shared.isDirectory) {
+            for (guest in listOf("/storage/emulated/0", "/sdcard")) {
+                File(paths.rootfs, guest.trimStart('/')).mkdirs()
+                cmd += "--bind=${shared.path}:$guest"
+            }
+        }
         val guestEnv = linkedMapOf(
             "HOME" to "/root",
             "USER" to "root",
