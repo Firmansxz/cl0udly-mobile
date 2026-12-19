@@ -23,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -162,6 +163,16 @@ fun ServerScreen(nav: Nav) {
     var spaceInfo by remember { mutableStateOf(false) }
     fun measure() = scope.launch { space = kotlinx.coroutines.withContext(Dispatchers.IO) { app.ocmobile.runtime.Storage.measure(Graph.runtime.paths) } }
     LaunchedEffect(Unit) { measure() }
+    // dev build: phone shared storage permission, refreshed every time the user comes back from Settings
+    var storageRev by remember { mutableStateOf(0) }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(owner) {
+        val o = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) storageRev++ }
+        owner.lifecycle.addObserver(o); onDispose { owner.lifecycle.removeObserver(o) }
+    }
+    val legacyStorage = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { storageRev++ }
+    @Suppress("UNUSED_EXPRESSION") storageRev
+    val storageOk = app.ocmobile.data.PhoneStorage.granted(ctx)
 
     Column(Modifier.fillMaxSize().screenBackdrop("MoreScreens2")) {
         TopBar("Local server", left = { IconBtn(Ic.Back, { nav.pop() }) })
@@ -185,6 +196,16 @@ fun ServerScreen(nav: Nav) {
             Spacer(Modifier.height(16.dp))
             SettingsGroup {
                 SettingsRow("Start with the app", icon = Ic.Zap, trailing = { OcSwitch(prefs.autoStartServer) { prefs.autoStartServer = it } })
+                SettingsRow(
+                    "Phone storage",
+                    subtitle = if (storageOk) "Allowed — OpenCode sees /storage/emulated/0 and /sdcard"
+                    else "Off — allow so OpenCode can read and write files on the phone",
+                    icon = Ic.Folder,
+                    onClick = {
+                        if (!app.ocmobile.data.PhoneStorage.openSettings(ctx))
+                            legacyStorage.launch(arrayOf(android.Manifest.permission.READ_EXTERNAL_STORAGE, android.Manifest.permission.WRITE_EXTERNAL_STORAGE))
+                    },
+                )
                 // applies at once while the server runs; under it, what actually holds now (issue #25)
                 val pm = ctx.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
                 val exempt = remember(rt) { pm.isIgnoringBatteryOptimizations(ctx.packageName) }
