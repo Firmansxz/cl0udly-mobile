@@ -248,7 +248,11 @@ class Prefs(ctx: Context) {
     var avatarPath by str("avatar_path", "")
 
     // Server
-    var serverPort by str("server_port", if (app.ocmobile.BuildConfig.DEBUG) "4196" else "4096")
+    var serverPort by str("server_port", when {
+        app.ocmobile.BuildConfig.DEV -> "4296"
+        app.ocmobile.BuildConfig.DEBUG -> "4196"
+        else -> "4096"
+    })
     var keepAwake by bool("keep_awake", true)
     /** OpenCode's undo history (snapshots of the project before each edit); off saves gigabytes, edits can't be undone then. */
     var undoHistory by bool("undo_history", true)
