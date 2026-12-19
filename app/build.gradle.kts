@@ -36,6 +36,12 @@ android {
             // No own key yet: sign with the debug key so the APK installs on the phone.
             signingConfig = signingConfigs.getByName("debug")
         }
+        // Dev build: storage patch + core-running notification, installs next to the real app (app.ocmobile.dev)
+        create("dev") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+        }
         // Ad build: installs next to the real app, filled with demo chats and memory, talks to promo-almost/demo-server
         create("demo") {
             initWith(getByName("release"))
