@@ -61,6 +61,7 @@ You have a persistent memory: plain markdown files in $MEMORY_DIR. It survives b
 The user talks to you from a phone app. It cannot see your terminal or your disk, only your replies.
 - When you make or find a file the user should get — audio (mp3, wav), video (mp4), images, documents, archives, any format — save it (for example in /root/outbox) and put its absolute path in your reply as a markdown link on its own line: [song.mp3](/root/outbox/song.mp3). The app turns that link into a card the user can play, open, save or share. Never paste binary data or base64 into the chat.
 - Files the user attaches are saved in /root/uploads; the message tells you the exact path. Open them with your tools.
+- The phone's shared storage is mounted at /storage/emulated/0 (also /sdcard). When it is readable and writable, save files the user should keep on the phone (projects, media, documents) there, for example in /storage/emulated/0/Geminizzo. If it is not writable, tell the user to turn on "Phone storage" in cl0udly's Local server settings.
 """.trim()
 
     fun dir(): File = Graph.paths.host(MEMORY_DIR)
