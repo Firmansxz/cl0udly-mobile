@@ -223,6 +223,9 @@ class RuntimeController(
                     state.value = RuntimeState.Running(version)
                     prefs.opencodeVersion = version
                     failures = 0
+                } else {
+                    logLine("Server did not answer within 120 s — restarting") // i18n-ignore
+                    kill(p)
                 }
                 // Watchdog: the process is alive but not answering (hung), so restart it instead of waiting forever.
                 val dog = launch {
