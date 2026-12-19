@@ -21,6 +21,13 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # keep the same debug key across runs, so a new dev APK installs over the old one
+      - name: Cache debug keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
+
       - name: Build dev APK
         run: ./gradlew --no-daemon :app:assembleDev
 
