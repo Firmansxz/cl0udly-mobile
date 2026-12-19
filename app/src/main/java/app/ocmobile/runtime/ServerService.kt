@@ -44,7 +44,7 @@ class ServerService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         createChannel()
-        startForeground(ID, notification("Starting server…"))
+        startForeground(ID, notification("cl0udly core is starting…", "Starting OpenCode server"))
         if (intent?.action == ACTION_STOP) {
             Graph.runtime.stopServer()
             stopSelf()
@@ -56,12 +56,13 @@ class ServerService : Service() {
             job = scope.launch {
                 launch {
                     Graph.runtime.state.collect { s ->
-                        val text = when (s) {
-                            is RuntimeState.Running -> "OpenCode ${s.version}, localhost:${Graph.prefs.serverPort}"
-                            is RuntimeState.Crashed -> "Server crashed"
-                            else -> "Starting server…"
+                        val (title, text) = when (s) {
+                            is RuntimeState.Running -> "cl0udly core is running" to "OpenCode ${s.version} · localhost:${Graph.prefs.serverPort}"
+                            is RuntimeState.Crashed -> "cl0udly core stopped" to s.message
+                            is RuntimeState.Starting -> "cl0udly core is starting…" to "OpenCode server"
+                            else -> "cl0udly core is stopped" to "OpenCode server"
                         }
-                        getSystemService(NotificationManager::class.java).notify(ID, notification(text))
+                        getSystemService(NotificationManager::class.java).notify(ID, notification(title, text))
                     }
                 }
                 Graph.runtime.supervise()
@@ -94,18 +95,21 @@ class ServerService : Service() {
     private fun createChannel() {
         val nm = getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CHANNEL) == null) {
-            nm.createNotificationChannel(NotificationChannel(CHANNEL, app.ocmobile.data.I18n.t("OpenCode server"), NotificationManager.IMPORTANCE_LOW))
+            val ch = NotificationChannel(CHANNEL, app.ocmobile.data.I18n.t("Core running"), NotificationManager.IMPORTANCE_DEFAULT)
+            ch.setSound(null, null)
+            ch.setShowBadge(false)
+            nm.createNotificationChannel(ch)
         }
     }
 
-    private fun notification(text: String): Notification {
+    private fun notification(title: String, text: String): Notification {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val stop = PendingIntent.getService(
             this, 1, Intent(this, ServerService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE
         )
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle("OpenCode")
+            .setContentTitle(title)
             .setContentText(app.ocmobile.data.I18n.t(text))
             .setContentIntent(open)
             .setOngoing(true)
